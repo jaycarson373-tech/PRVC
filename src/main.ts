@@ -10,3 +10,4 @@ if (host) {
     host.classList.add('no-webgl');
   }
 }
+import './desk';

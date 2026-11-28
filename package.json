@@ -1,12 +1,13 @@
 {
   "name": "prvc",
   "version": "0.1.0",
-  "description": "PRVC landing page with a real-time 3D wireframe head",
+  "description": "PRVC Elysium perps planner with local encrypted drafts",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "head": "tsx scripts/build-head.ts"
+    "head": "tsx scripts/build-head.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "three": "^0.169.0"

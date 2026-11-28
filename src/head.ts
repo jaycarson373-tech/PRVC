@@ -11,9 +11,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
  * pointer and idles with a slow sway.
  */
 
-const CYAN = new THREE.Color('#5ee6ff');
-const ICE = new THREE.Color('#d9fbff');
-const BG = new THREE.Color('#06090c');
+const CYAN = new THREE.Color('#74e8bd');
+const ICE = new THREE.Color('#dbffed');
+const BG = new THREE.Color('#070e10');
 
 /** Deterministic PRNG so the scene looks the same on every load. */
 function rng(seed: number) {
@@ -34,8 +34,8 @@ function glowTexture(): THREE.Texture {
   const g = c.getContext('2d')!;
   const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(200,245,255,0.85)');
-  grd.addColorStop(1, 'rgba(94,230,255,0)');
+  grd.addColorStop(0.25, 'rgba(195,255,224,0.85)');
+  grd.addColorStop(1, 'rgba(116,232,189,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(c);
