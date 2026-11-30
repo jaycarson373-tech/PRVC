@@ -1,0 +1,27 @@
+{
+  "name": "prvc-chain",
+  "version": "1.0.0",
+  "description": "Talaria: the express lane auction for Elysium",
+  "scripts": {
+    "compile": "hardhat compile && node scripts/export-abi.cjs",
+    "test": "hardhat test && npm --prefix web test",
+    "index:pools": "node scripts/index-pools.mjs",
+    "build": "npm --prefix web run build"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
+    "@nomicfoundation/hardhat-viem": "^2.0.6",
+    "@types/chai": "^4.3.20",
+    "@types/chai-as-promised": "^7.1.8",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "chai": "^4.5.0",
+    "chai-as-promised": "^7.1.2",
+    "hardhat": "^2.22.17",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2",
+    "viem": "^2.21.55"
+  },
+  "private": true
+}

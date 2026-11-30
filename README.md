@@ -14,6 +14,7 @@ keeps 0. `feeSplit()` in `src/draft.ts` is the single source of truth and is cov
 | --- | --- |
 | `VITE_PRVC_MINT` | PRVC contract address shown (copyable) in the closing section. Hidden until set. |
 | `VITE_PRVC_X` | X handle (without @) for the "Follow on X" button. Hidden until set. |
+| `VITE_PRVC_ROUTER` | Deployed PRVCRouter address. Trading opens when set. |
 | `VITE_ELYSIUM_RPC` | Optional dedicated Elysium RPC (default: Kinetiq's public RPC). |
 
 `vercel.json` sets security headers (CSP limited to Hyperliquid's API and the Elysium RPC), so add any
@@ -25,7 +26,21 @@ npm ci && npm run dev
 npm test && npm run build
 ```
 
-Routing and shielded execution are not in this release: the desk plans only and sends nothing.
+## Trading (PRVC router)
+`chain/contracts/PRVCRouter.sol` swaps HYPE ↔ any token with a HYPE pool on Elysium's canonical Uniswap v3
+(factory `0x1707…7a9f`), takes 1.5% in HYPE and returns 100% of it: 50% to `PRVCVault` stakers (HYPE,
+pro rata, claim any time) and 50% held for `buyback()`, which anyone can call to buy PRVC and send it to
+`0x…dEaD`. Buys deliver tokens (plus an optional gas top-up) to a fresh wallet created and sealed in the
+browser (PBKDF2 + AES-GCM, exportable). No owner, no upgrades, no admin keys.
+
+Deploy (after the PRVC token and a PRVC/WHYPE pool exist): open the site at `/#deploy`, connect the owner
+wallet, paste the PRVC address and pool fee, deploy, then set `VITE_PRVC_ROUTER` in Vercel and redeploy.
+
+```sh
+cd chain && npm ci && npx hardhat test   # runs against a fork of Elysium mainnet
+```
+
+Privacy scope: holdings stay off your main wallet; the router transaction is public.
 
 # PRVC on Elysium
 

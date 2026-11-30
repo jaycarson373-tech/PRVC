@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "three": "^0.169.0"
+    "three": "^0.169.0",
+    "viem": "^2.21.55"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

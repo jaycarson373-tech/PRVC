@@ -11,6 +11,7 @@ if (host) {
   }
 }
 import './desk';
+import './app';
 
 // Contract address and X handle arrive at launch through build variables; hidden until set.
 const mint=String(import.meta.env.VITE_PRVC_MINT||'').trim(), handle=String(import.meta.env.VITE_PRVC_X||'').trim().replace(/^@/,'');

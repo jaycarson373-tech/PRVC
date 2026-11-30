@@ -74,3 +74,17 @@ export function feeSplit(routedHype: number, holdersShare = 0.5) {
   const holders = fee*holdersShare;
   return {fee, holders, burn: fee-holders, team: 0};
 }
+
+/** Generic passphrase box (same PBKDF2 + AES-GCM as drafts), used for the fresh-wallet key. */
+export async function sealText(plain: string, pass: string, kind: string) {
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(pass,salt),new TextEncoder().encode(plain));
+  return JSON.stringify({format:kind,salt:encode(salt),iv:encode(iv),data:encode(new Uint8Array(ciphertext))});
+}
+export async function openText(file: string, pass: string, kind: string) {
+  const box=JSON.parse(file);
+  if(box?.format!==kind) throw Error('This is not a PRVC wallet file.');
+  const salt=decode(box.salt,16),iv=decode(box.iv,12),data=decode(box.data,2048);
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await derive(pass,salt),data)); }
+  catch { throw Error('Wrong passphrase.'); }
+}

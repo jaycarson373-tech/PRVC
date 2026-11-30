@@ -141,3 +141,22 @@ h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
 .final{text-align:center;padding:90px 20px 40px}.final h2{font-size:clamp(32px,5vw,56px);margin:0 0 20px}.final .cta-row{justify-content:center}
 .ca{display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid rgba(93,255,200,.3);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;cursor:pointer}
 @media (max-width:720px){.fee-calc{grid-template-columns:1fr}.fee-calc dl{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.mkt{grid-template-columns:repeat(3,1fr)}}
+
+.router-state{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;opacity:.8;margin:6px 0 18px}
+.router-state a{color:#5dffc8}
+.app-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.panel{border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));display:grid;gap:12px;align-content:start}
+.panel h3{margin:0}.panel label{display:grid;gap:6px;font-size:13px;opacity:.9}
+.panel input,.panel select,#deploy input,#deploy select{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:inherit;padding:11px 12px;font:inherit;min-width:0}
+.panel input:focus,.panel select:focus{outline:none;border-color:#5dffc8}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#deploy .row2{margin:18px 0}#deploy label{display:grid;gap:6px;font-size:13px}
+.kv{display:grid;gap:6px;margin:0}.kv div{display:flex;justify-content:space-between;gap:10px}.kv dt{opacity:.6;font-size:13px}.kv dd{margin:0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.muted{opacity:.62;font-size:13px;margin:0}
+.status{font-size:13px;margin:0;min-height:1em}.status.ok{color:#5dffc8}.status.err{color:#ff8a8a}.status a{color:inherit;text-decoration:underline}
+.ledger{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:12px;align-items:center;margin-top:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(93,255,200,.18);background:rgba(93,255,200,.03)}
+.ledger span{display:block;font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.08em}.ledger b{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;font-size:14px}
+@media (max-width:900px){.app-grid{grid-template-columns:1fr}.ledger{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+[hidden]{display:none!important}
