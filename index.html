@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#070e10" />
-    <title>PRVC — Elysium perps desk</title>
-    <meta name="description" content="Plan a Hyperliquid position in your browser. Check mark prices, model a move and seal your draft with a passphrase." />
+    <title>PRVC — private trading on Elysium</title>
+    <meta name="description" content="Powered by PRVC: private trading on Elysium. A 1.5% fee in HYPE, and 100% of it goes back to PRVC holders and buybacks." />
     <meta property="og:title" content="PRVC — Elysium perps desk" />
     <meta property="og:description" content="Live markets. Local positions. A perps planning desk for Elysium." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -18,6 +18,7 @@
       </a>
       <nav class="nav-links" aria-label="Main">
         <a href="#desk">Perps desk</a>
+        <a href="#fees">Fees</a>
         <a href="#privacy">Privacy</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -27,11 +28,11 @@
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span> PRVC / Elysium</p>
-          <h1>Public markets.<br /><span class="glow">Private drafts.</span></h1>
-          <p class="lede">Size a Hyperliquid position, see what a price move would do, and keep the trade idea in your browser. No wallet connection required.</p>
-          <div class="cta-row"><a class="btn btn-primary" href="#desk">Open perps desk <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#privacy">What stays private?</a></div>
-          <dl class="stats"><div><dt>Network</dt><dd>Elysium · 99901</dd></div><div><dt>Observed block</dt><dd id="block">Checking…</dd></div></dl>
+          <p class="eyebrow"><span class="dot"></span> Powered by PRVC · Elysium</p>
+          <h1>Trade in the open.<br /><span class="glow">Stay unseen.</span></h1>
+          <p class="lede">PRVC is the privacy layer for Elysium. Plan and trade without leaving a trail back to your wallet, and every fee you pay goes back to the people who hold and use PRVC.</p>
+          <div class="cta-row"><a class="btn btn-primary" href="#desk">Open the desk <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#fees">Where the fees go</a></div>
+          <dl class="stats"><div><dt>Network</dt><dd>Elysium · 99901</dd></div><div><dt>Observed block</dt><dd id="block">Checking…</dd></div><div><dt>Fee back to the community</dt><dd>100%</dd></div></dl>
         </div>
         <div class="hero-3d" id="head" aria-hidden="true"></div>
       </section>
@@ -52,14 +53,25 @@
           <div class="cta-row"><button id="save" class="btn btn-primary">Save encrypted file</button><label class="btn btn-ghost file-label">Restore file<input id="restore" type="file" accept=".prvc,application/json"></label></div><p id="vault-status" role="status"></p>
         </details>
       </section>
+
+      <section class="section" id="fees">
+        <p class="eyebrow">Powered by PRVC</p><h2>1.5% in HYPE. 100% goes back.</h2>
+        <p class="lede">Every trade routed through PRVC pays a flat 1.5% fee, taken in HYPE. None of it is kept by the team. It is split in two, every time:</p>
+        <div class="fee-split" role="img" aria-label="50% to PRVC holders who trade through PRVC, 50% buyback and burn">
+          <div class="fee-part holders"><b>50%</b><h3>Back to PRVC holders</h3><p>Paid out in HYPE to wallets that hold PRVC and trade through PRVC, in proportion to the PRVC they hold. Use it and hold it, and the fees come back to you.</p></div>
+          <div class="fee-part burn"><b>50%</b><h3>Buyback and burn</h3><p>Used to buy PRVC on the market and burn it, permanently shrinking the supply. Every buy and burn transaction is published.</p></div>
+        </div>
+        <dl class="fee-example"><div><dt>Example trade</dt><dd>100 HYPE</dd></div><div><dt>PRVC fee (1.5%)</dt><dd>1.5 HYPE</dd></div><div><dt>To PRVC holders</dt><dd>0.75 HYPE</dd></div><div><dt>Buyback &amp; burn</dt><dd>0.75 HYPE</dd></div><div><dt>Kept by the team</dt><dd>0</dd></div></dl>
+        <p class="note">The fee is shown before you sign, alongside what you pay and the minimum you receive. Network gas is separate.</p>
+      </section>
       <section class="section faq" id="privacy"><h2>What stays private?</h2><details open><summary>Who sees the position I enter?</summary><p>PRVC calculates the scenario in this tab. Size, direction and passphrase stay on your device. Closing or refreshing the page clears the draft unless you export a file.</p></details>
       <details><summary>Which services does my browser contact?</summary><p>The Elysium RPC supplies the block height. Hyperliquid supplies public market snapshots. Both receive ordinary connection information, including your IP address. Each market refresh requests the same public dataset.</p></details></section>
-      <section class="section faq" id="faq"><h2>FAQ</h2><details><summary>Can I place a private order?</summary><p>This release supports research and encrypted drafts. Shielded balances, deposits and order execution are unavailable.</p></details><details><summary>What protects the draft file?</summary><p>Your browser derives a key from your passphrase using PBKDF2 and encrypts the draft with AES-GCM. The file can be opened on another device with PRVC and the same passphrase.</p></details></section>
+      <section class="section faq" id="faq"><h2>FAQ</h2><details><summary>Can I place a private order?</summary><p>This release supports research and encrypted drafts. Shielded balances, deposits and order execution are rolling out next; the 1.5% fee applies to routed trades only, never to planning.</p></details><details><summary>Do I need an extension or app?</summary><p>No. PRVC runs in the browser: open the site and go.</p></details><details><summary>How do I earn from the fees?</summary><p>Hold PRVC and trade through PRVC. Half of every fee is paid out in HYPE to those wallets, in proportion to their PRVC. The other half buys back PRVC and burns it.</p></details><details><summary>What protects the draft file?</summary><p>Your browser derives a key from your passphrase using PBKDF2 and encrypts the draft with AES-GCM. The file can be opened on another device with PRVC and the same passphrase.</p></details></section>
     </main>
 
     <footer class="foot">
       <span>© PRVC</span>
-      <span class="mono">Elysium / Perps</span>
+      <span class="mono">Powered by PRVC · Elysium</span>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>
