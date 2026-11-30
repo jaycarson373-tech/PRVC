@@ -36,7 +36,7 @@
           <h1>Trade in the open.<br /><span class="glow">Stay unseen.</span></h1>
           <p class="lede">PRVC is the privacy layer for Elysium. Plan and trade without leaving a trail back to your wallet, and every fee you pay goes back to the people who hold and use PRVC.</p>
           <div class="cta-row"><a class="btn btn-primary" href="#trade">Trade privately <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#fees">Where the fees go</a></div>
-          <dl class="stats"><div><dt>Network</dt><dd>Elysium · 99901</dd></div><div><dt>Observed block</dt><dd id="block">Checking…</dd></div><div><dt>Fee back to the community</dt><dd>100%</dd></div></dl>
+          <dl class="stats"><div><dt>Network</dt><dd>Elysium · 99901</dd></div><div><dt>Observed block</dt><dd id="block">Checking…</dd></div><div><dt>Fee back to the community</dt><dd>100%</dd></div><div><dt>Fees collected</dt><dd id="hero-fees">—</dd></div><div><dt>PRVC burned</dt><dd id="hero-burned">—</dd></div></dl>
         </div>
         <div class="hero-3d" id="head" aria-hidden="true"></div>
       </section>
@@ -52,12 +52,13 @@
             <p class="muted">Made and sealed in this browser with your passphrase. PRVC never sees the key.</p>
             <dl class="kv"><div><dt>Address</dt><dd id="fresh-addr" class="mono">—</dd></div><div><dt>Balance</dt><dd id="fresh-bal">—</dd></div></dl>
             <label>Passphrase<input id="fresh-pass" type="password" autocomplete="off" maxlength="256" placeholder="At least 12 characters"></label>
-            <div class="cta-row"><button id="fresh-create" class="btn btn-primary">Create fresh wallet</button><button id="fresh-unlock" class="btn btn-primary" hidden>Unlock</button><button id="fresh-export" class="btn btn-ghost" hidden>Export backup</button><label class="btn btn-ghost file-label">Restore backup<input id="fresh-import" type="file" accept="application/json"></label></div>
+            <div class="cta-row"><button id="fresh-create" class="btn btn-primary">Create fresh wallet</button><button id="fresh-unlock" class="btn btn-primary" hidden>Unlock</button><button id="fresh-export" class="btn btn-ghost" hidden>Export backup</button><button id="fresh-rotate" class="btn btn-ghost" hidden>New fresh wallet</button><label class="btn btn-ghost file-label">Restore backup<input id="fresh-import" type="file" accept="application/json"></label></div>
+            <div id="holdings" class="holdings muted"></div>
             <p id="fresh-status" class="status" role="status"></p>
           </article>
           <article class="panel">
             <h3>2 · Buy</h3>
-            <label>Token address<input id="buy-token" placeholder="0x… token on Elysium" spellcheck="false"></label>
+            <label>Token<input id="buy-token" list="token-list" placeholder="Pick or paste a token on Elysium" spellcheck="false" autocomplete="off"></label><datalist id="token-list"></datalist><div id="token-chips" class="chips"></div>
             <div class="row2"><label>Pay (HYPE)<input id="buy-amount" type="number" min="0" step="any" value="1"></label><label>Gas for fresh wallet<input id="buy-tip" type="number" min="0" step="any" value="0.02"></label></div>
             <label>Slippage<select id="buy-slip"><option value="50">0.5%</option><option value="100" selected>1%</option><option value="300">3%</option><option value="1000">10%</option></select></label>
             <div class="cta-row"><button id="connect" class="btn btn-ghost">Connect wallet</button><button id="buy-go" class="btn btn-primary">Buy into fresh wallet</button></div>

@@ -160,3 +160,9 @@ h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
 @media (max-width:900px){.app-grid{grid-template-columns:1fr}.ledger{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.row2{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(93,255,200,.25);background:rgba(93,255,200,.06);color:inherit;border-radius:999px;padding:5px 11px;font:600 12px inherit;cursor:pointer}
+.chip:hover{border-color:#5dffc8}
+.holdings{display:grid;gap:6px}.hold{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;opacity:1}
+.stats{flex-wrap:wrap}
