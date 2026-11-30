@@ -1,3 +1,32 @@
+# PRVC — powered by PRVC on Elysium
+
+Trade in the open. Stay unseen. Landing page plus a live perps desk: every Hyperliquid perp, leverage,
+an isolated-margin liquidation estimate, funding, exchange fees and the PRVC fee, all computed in the
+browser. Drafts can be sealed with a passphrase (PBKDF2 + AES-GCM) and restored later.
+
+## Fees: 1.5% in HYPE, 100% back
+PRVC charges 1.5% of the HYPE routed through it (for perps, the margin deposited). 50% is paid in HYPE
+to PRVC holders who trade through PRVC, pro rata to holdings; 50% buys back PRVC and burns it. The team
+keeps 0. `feeSplit()` in `src/draft.ts` is the single source of truth and is covered by tests.
+
+## Launch settings (Vercel → Environment Variables, then redeploy)
+| Variable | Purpose |
+| --- | --- |
+| `VITE_PRVC_MINT` | PRVC contract address shown (copyable) in the closing section. Hidden until set. |
+| `VITE_PRVC_X` | X handle (without @) for the "Follow on X" button. Hidden until set. |
+| `VITE_ELYSIUM_RPC` | Optional dedicated Elysium RPC (default: Kinetiq's public RPC). |
+
+`vercel.json` sets security headers (CSP limited to Hyperliquid's API and the Elysium RPC), so add any
+new RPC host there too.
+
+## Run
+```sh
+npm ci && npm run dev
+npm test && npm run build
+```
+
+Routing and shielded execution are not in this release: the desk plans only and sends nothing.
+
 # PRVC on Elysium
 
 PRVC is a browser-local perpetuals planner for the Elysium ecosystem. The original pointer-responsive 3D wireframe head and Vite/Three.js layout carry forward from the Solana landing page.

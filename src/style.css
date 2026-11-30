@@ -122,3 +122,22 @@ h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
 .fee-example{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 10px;padding:16px 18px;border-radius:14px;border:1px dashed rgba(255,255,255,.14)}
 .fee-example div{display:grid;gap:4px}.fee-example dt{font-size:12px;opacity:.6}.fee-example dd{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace}
 @media (max-width:720px){.fee-split{grid-template-columns:1fr}.fee-example{grid-template-columns:repeat(2,1fr)}}
+
+.desk-fields output{float:right;font-family:"JetBrains Mono",ui-monospace,monospace;color:#5dffc8}
+.desk-fields input[type=range]{accent-color:#5dffc8;width:100%}
+.mkt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 0}
+.mkt dt{font-size:11px;opacity:.6}.mkt dd{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.quote .net-row{border-top:1px solid rgba(255,255,255,.1);padding-top:8px}
+.up{color:#5dffc8}.down{color:#ff8a8a}.burn{color:#ff9a6a}
+.fee-calc{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:center;padding:16px 18px;border-radius:14px;border:1px dashed rgba(255,255,255,.14);margin-bottom:10px}
+.fee-calc label{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:0 14px;font-size:13px;opacity:.95}
+.fee-calc input{flex:1;min-width:0;background:none;border:0;color:inherit;font:500 20px "JetBrains Mono",ui-monospace,monospace;padding:12px 0;outline:0}
+.fee-calc dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0}
+.fee-calc dt{font-size:12px;opacity:.6}.fee-calc dd{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 0}
+.steps li{border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px;background:rgba(255,255,255,.02)}
+.steps li span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(93,255,200,.12);color:#5dffc8;font-weight:700}
+.steps h3{margin:14px 0 6px}.steps p{margin:0;opacity:.75}
+.final{text-align:center;padding:90px 20px 40px}.final h2{font-size:clamp(32px,5vw,56px);margin:0 0 20px}.final .cta-row{justify-content:center}
+.ca{display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid rgba(93,255,200,.3);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;cursor:pointer}
+@media (max-width:720px){.fee-calc{grid-template-columns:1fr}.fee-calc dl{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.mkt{grid-template-columns:repeat(3,1fr)}}

@@ -6,8 +6,10 @@
     <meta name="theme-color" content="#070e10" />
     <title>PRVC — private trading on Elysium</title>
     <meta name="description" content="Powered by PRVC: private trading on Elysium. A 1.5% fee in HYPE, and 100% of it goes back to PRVC holders and buybacks." />
-    <meta property="og:title" content="PRVC — Elysium perps desk" />
-    <meta property="og:description" content="Live markets. Local positions. A perps planning desk for Elysium." />
+    <meta property="og:title" content="PRVC — powered by PRVC on Elysium" />
+    <meta property="og:description" content="Trade in the open. Stay unseen. 1.5% in HYPE, 100% back to PRVC holders and buybacks." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -18,6 +20,7 @@
       </a>
       <nav class="nav-links" aria-label="Main">
         <a href="#desk">Perps desk</a>
+        <a href="#how">How it works</a>
         <a href="#fees">Fees</a>
         <a href="#privacy">Privacy</a>
         <a href="#faq">FAQ</a>
@@ -38,15 +41,17 @@
       </section>
 
       <section class="section" id="desk">
-        <p class="eyebrow">Position planner</p><h2>Perps desk</h2>
+        <p class="eyebrow">Perps desk · every Hyperliquid market</p><h2>Plan it before anyone sees it.</h2>
         <div class="desk-grid"><div class="desk-fields">
           <label>Market<select id="asset"><option>BTC</option><option>ETH</option><option>HYPE</option></select></label>
           <label>Direction<select id="side"><option>Long</option><option>Short</option></select></label>
           <label>Position size (USD)<input id="size" type="number" min="0.01" max="1000000000" step="any" value="1000"></label>
+          <label>Leverage <output id="lev-out">5×</output><input id="lev" type="range" min="1" max="50" step="1" value="5"></label>
           <label>Price move (%)<input id="move" type="number" min="-99.99" max="1000" step="any" value="5"></label>
-        </div><div class="quote"><div class="quote-head"><h3 id="symbol">BTC / USD</h3><button id="refresh" class="btn btn-ghost">Refresh</button></div>
-          <dl><div><dt>Mark price</dt><dd id="mark">—</dd></div><div><dt>Position quantity</dt><dd id="qty">—</dd></div><div><dt>Scenario price</dt><dd id="exit">—</dd></div><div><dt>Gross P&amp;L</dt><dd id="pnl">—</dd></div></dl><p id="feed" role="status">Checking Hyperliquid…</p>
-        </div></div><p class="note">The scenario uses the displayed mark. Fees, funding, slippage and liquidation are excluded. Planning only.</p>
+          <dl class="mkt"><div><dt>Funding</dt><dd id="funding">—</dd></div><div><dt>24h volume</dt><dd id="mkt-vol">—</dd></div><div><dt>Open interest</dt><dd id="mkt-oi">—</dd></div></dl>
+        </div><div class="quote"><div class="quote-head"><h3 id="symbol">BTC-PERP</h3><button id="refresh" class="btn btn-ghost">Refresh</button></div>
+          <dl><div><dt>Mark price</dt><dd id="mark">—</dd></div><div><dt>Position quantity</dt><dd id="qty">—</dd></div><div><dt>Margin</dt><dd id="margin">—</dd></div><div><dt>Liquidation (est.)</dt><dd id="liq">—</dd></div><div><dt>Scenario price</dt><dd id="exit">—</dd></div><div><dt>Gross P&amp;L</dt><dd id="pnl">—</dd></div><div><dt>Exchange fees (open + close)</dt><dd id="fees">—</dd></div><div><dt>PRVC fee (1.5% of margin)</dt><dd id="prvc-fee">—</dd></div><div class="net-row"><dt>Net P&amp;L</dt><dd id="net">—</dd></div></dl><p id="feed" role="status">Checking Hyperliquid…</p>
+        </div></div><p class="note">Live Hyperliquid marks, refreshed every 30 seconds. Liquidation is an isolated-margin estimate; funding and slippage are excluded. Planning only: nothing is sent anywhere.</p>
         <details class="vault"><summary>Save or restore an encrypted draft</summary>
           <p>A passphrase locks the market, direction, size and scenario in a downloadable file. Restoring it uses the current market snapshot. Keep the passphrase to reopen it.</p>
           <label>Draft passphrase<input id="pass" type="password" autocomplete="off" maxlength="256" placeholder="At least 12 characters"></label>
@@ -54,14 +59,24 @@
         </details>
       </section>
 
+
+      <section class="section" id="how">
+        <p class="eyebrow">How it works</p><h2>Three steps. No trail.</h2>
+        <ol class="steps">
+          <li><span>1</span><h3>Plan in private</h3><p>Size the trade on the desk. Nothing leaves your browser; seal the draft with a passphrase if you want to keep it.</p></li>
+          <li><span>2</span><h3>Route through PRVC</h3><p>Your HYPE moves through PRVC's private layer, so the position never points back to your main wallet. The 1.5% fee is shown before you sign.</p></li>
+          <li><span>3</span><h3>Get paid back</h3><p>Half of every fee flows to PRVC holders who trade through PRVC, in HYPE. The other half buys PRVC and burns it.</p></li>
+        </ol>
+      </section>
       <section class="section" id="fees">
         <p class="eyebrow">Powered by PRVC</p><h2>1.5% in HYPE. 100% goes back.</h2>
-        <p class="lede">Every trade routed through PRVC pays a flat 1.5% fee, taken in HYPE. None of it is kept by the team. It is split in two, every time:</p>
+        <p class="lede">Every trade routed through PRVC pays a flat 1.5% of the HYPE you route (for perps, the margin you deposit). None of it is kept by the team. It is split in two, every time:</p>
         <div class="fee-split" role="img" aria-label="50% to PRVC holders who trade through PRVC, 50% buyback and burn">
           <div class="fee-part holders"><b>50%</b><h3>Back to PRVC holders</h3><p>Paid out in HYPE to wallets that hold PRVC and trade through PRVC, in proportion to the PRVC they hold. Use it and hold it, and the fees come back to you.</p></div>
           <div class="fee-part burn"><b>50%</b><h3>Buyback and burn</h3><p>Used to buy PRVC on the market and burn it, permanently shrinking the supply. Every buy and burn transaction is published.</p></div>
         </div>
-        <dl class="fee-example"><div><dt>Example trade</dt><dd>100 HYPE</dd></div><div><dt>PRVC fee (1.5%)</dt><dd>1.5 HYPE</dd></div><div><dt>To PRVC holders</dt><dd>0.75 HYPE</dd></div><div><dt>Buyback &amp; burn</dt><dd>0.75 HYPE</dd></div><div><dt>Kept by the team</dt><dd>0</dd></div></dl>
+        <div class="fee-calc"><label>Route<input id="route" type="number" min="0" step="any" value="100"><span>HYPE</span></label>
+          <dl><div><dt>PRVC fee (1.5%)</dt><dd id="f-fee">1.5 HYPE</dd></div><div><dt>To PRVC holders</dt><dd id="f-holders" class="up">0.75 HYPE</dd></div><div><dt>Buyback &amp; burn</dt><dd id="f-burn" class="burn">0.75 HYPE</dd></div><div><dt>Kept by the team</dt><dd>0</dd></div></dl></div>
         <p class="note">The fee is shown before you sign, alongside what you pay and the minimum you receive. Network gas is separate.</p>
       </section>
       <section class="section faq" id="privacy"><h2>What stays private?</h2><details open><summary>Who sees the position I enter?</summary><p>PRVC calculates the scenario in this tab. Size, direction and passphrase stay on your device. Closing or refreshing the page clears the draft unless you export a file.</p></details>
@@ -69,8 +84,9 @@
       <section class="section faq" id="faq"><h2>FAQ</h2><details><summary>Can I place a private order?</summary><p>This release supports research and encrypted drafts. Shielded balances, deposits and order execution are rolling out next; the 1.5% fee applies to routed trades only, never to planning.</p></details><details><summary>Do I need an extension or app?</summary><p>No. PRVC runs in the browser: open the site and go.</p></details><details><summary>How do I earn from the fees?</summary><p>Hold PRVC and trade through PRVC. Half of every fee is paid out in HYPE to those wallets, in proportion to their PRVC. The other half buys back PRVC and burns it.</p></details><details><summary>What protects the draft file?</summary><p>Your browser derives a key from your passphrase using PBKDF2 and encrypts the draft with AES-GCM. The file can be opened on another device with PRVC and the same passphrase.</p></details></section>
     </main>
 
+    <section class="final"><h2>Go private on Elysium.</h2><div class="cta-row"><a class="btn btn-primary" href="#desk">Open the desk</a><span id="ca" class="ca" hidden></span><a id="x" class="btn btn-ghost" hidden target="_blank" rel="noopener noreferrer">Follow on X</a></div></section>
     <footer class="foot">
-      <span>© PRVC</span>
+      <span>© PRVC · Independent; not affiliated with Hyperliquid or Kinetiq. Not financial advice.</span>
       <span class="mono">Powered by PRVC · Elysium</span>
     </footer>
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import {openDraft,scenario,seal,validate} from '../src/draft';
 const draft=validate({asset:'HYPE',side:'Long',size:1000,move:-5});
 test('gross price scenarios use signed direction and USD notional',()=>{
-  assert.deepEqual(scenario(draft,40),{quantity:25,target:38,pnl:-50});
+  {const s=scenario(draft,40);assert.deepEqual({quantity:s.quantity,target:s.target,pnl:s.pnl},{quantity:25,target:38,pnl:-50});}
   assert.equal(scenario({...draft,side:'Short'},40).pnl,50);
   assert.throws(()=>scenario(draft,0));assert.throws(()=>validate({...draft,size:-1}));
 });
