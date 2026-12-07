@@ -166,3 +166,31 @@ h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
 .chip:hover{border-color:#5dffc8}
 .holdings{display:grid;gap:6px}.hold{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;opacity:1}
 .stats{flex-wrap:wrap}
+
+/* Launch polish */
+.skip{position:absolute;left:-9999px;top:8px;z-index:20;background:var(--cyan);color:#031218;padding:8px 12px;border-radius:8px}
+.skip:focus{left:12px}
+.live{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 0;color:var(--mute);font-size:13px}
+.pip{width:8px;height:8px;border-radius:50%;background:#6b7c84;display:inline-block}
+.live[data-state=live] .pip{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.live[data-state=down] .pip{background:#ff8a8a}
+.panel-note{border-style:dashed}
+.plain{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--mute);font-size:14px}
+.plain b{color:var(--text)}
+.ledger{grid-template-columns:repeat(6,1fr)}
+.contracts{display:grid;gap:0;margin:0 0 26px;max-width:860px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.contracts div{display:grid;grid-template-columns:180px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.contracts div:last-child{border-bottom:0}
+.contracts dt{color:var(--mute);font-size:13px}.contracts dd{margin:0;overflow-wrap:anywhere;font-size:13px}
+.contracts a{color:#5dffc8}
+.faq details p{max-width:760px}
+.risks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1100px}
+.risks li{border:1px solid rgba(255,138,138,.18);background:rgba(255,138,138,.03);border-radius:14px;padding:16px 18px;color:var(--mute);font-size:15px}
+.risks b{display:block;color:var(--text);margin-bottom:4px}
+.section>.lede{max-width:760px}
+h1{font-size:clamp(40px,5.2vw,76px)}
+@media (max-width:900px){.ledger{grid-template-columns:repeat(2,1fr)}.risks{grid-template-columns:1fr}.contracts div{grid-template-columns:1fr;gap:2px}}
+@media (max-width:520px){.foot{flex-direction:column;gap:6px}.stats{gap:16px 24px}.stats>div{min-width:40%}}
+button.btn{font-family:inherit;line-height:inherit}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:rgba(116,232,189,.06)}

@@ -4,7 +4,7 @@ export type Draft = {asset: string; side: 'Long' | 'Short'; size: number; move: 
 
 /** Hyperliquid taker fee per side (base tier). */
 export const TAKER = 0.00045;
-/** PRVC routing fee: 1.5% of the HYPE you route (for perps, the margin you deposit). */
+/** PRVC router fee: 1.5% of the HYPE side of a swap through the router. Perps planning is free. */
 export const PRVC_FEE = 0.015;
 
 export function validate(value: unknown): Draft {
@@ -18,8 +18,9 @@ export function validate(value: unknown): Draft {
 }
 
 /**
- * Gross scenario plus a fees-in view. `maxLeverage` sets the maintenance margin (half the initial
- * margin at max leverage, as on Hyperliquid). Liquidation is an isolated-margin estimate.
+ * Gross scenario plus Hyperliquid taker fees. `maxLeverage` sets the maintenance margin (half the initial
+ * margin at max leverage, as on Hyperliquid). Liquidation is an isolated-margin estimate. PRVC does not
+ * execute perps, so no PRVC fee applies here.
  */
 export function scenario(d: Draft, mark: number, maxLeverage = 50) {
   validate(d);
@@ -31,8 +32,8 @@ export function scenario(d: Draft, mark: number, maxLeverage = 50) {
   const buffer = Math.max(0, 1/d.leverage - mmr);
   const liquidation = d.leverage<=1 && dir===1 ? 0 : mark*(1-dir*buffer);
   const exchangeFees = d.size*TAKER*2;          // open + close
-  const prvcFee = margin*PRVC_FEE;               // on the margin routed through PRVC
-  return {quantity:d.size/mark, target:mark*(1+d.move/100), pnl, margin, liquidation, exchangeFees, prvcFee, net:pnl-exchangeFees-prvcFee, roe:(pnl-exchangeFees-prvcFee)/margin*100};
+  const net = pnl-exchangeFees;
+  return {quantity:d.size/mark, target:mark*(1+d.move/100), pnl, margin, liquidation, exchangeFees, net, roe:net/margin*100};
 }
 
 const format = 'prvc-elysium-draft-v1';
@@ -67,7 +68,7 @@ export async function openDraft(file: string,pass: string){
   } catch {throw Error('Unable to unlock this draft. Check the passphrase and file.');}
 }
 
-/** Where a PRVC fee goes: 100% back, split between PRVC holders and buyback-and-burn. */
+/** Where a PRVC router fee goes: 100% back, half to PRVC stakers and half to buyback-and-burn. */
 export function feeSplit(routedHype: number, holdersShare = 0.5) {
   if (!Number.isFinite(routedHype) || routedHype < 0) throw Error('Enter an amount of HYPE.');
   const fee = routedHype*PRVC_FEE;

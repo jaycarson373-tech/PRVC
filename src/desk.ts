@@ -21,7 +21,7 @@ function update(){
   text('funding',m?(m.funding*100).toFixed(4)+'%/h':'—');
   text('mkt-vol',m?'$'+compact.format(m.volume):'—');
   text('mkt-oi',m?'$'+compact.format(m.oi*m.mark):'—');
-  for(const id of ['qty','exit','pnl','margin','liq','fees','prvc-fee','net']) text(id,'—');
+  for(const id of ['qty','exit','pnl','margin','liq','fees','net']) text(id,'—');
   node('pnl').className=node('net').className='';
   if(!m){text('feed',checked || 'Market data unavailable. Refresh to retry.');return;}
   try{
@@ -29,7 +29,7 @@ function update(){
     text('qty',out.quantity.toLocaleString('en-US',{maximumSignificantDigits:7})+' '+d.asset);
     text('exit',price(out.target));text('pnl',usd.format(out.pnl));
     text('margin',usd.format(out.margin));text('liq',out.liquidation>0?price(out.liquidation):'none at 1×');
-    text('fees',usd.format(out.exchangeFees));text('prvc-fee',usd.format(out.prvcFee));
+    text('fees',usd.format(out.exchangeFees));
     text('net',usd.format(out.net)+' · '+out.roe.toFixed(1)+'% on margin');
     node('pnl').className=out.pnl>=0?'up':'down';node('net').className=out.net>=0?'up':'down';
     const hit=d.side==='Long'?out.target<=out.liquidation:out.target>=out.liquidation&&out.liquidation>0;

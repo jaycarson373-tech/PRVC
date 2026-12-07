@@ -1,7 +1,7 @@
 {
   "name": "prvc",
   "version": "0.1.0",
-  "description": "PRVC Elysium perps planner with local encrypted drafts",
+  "description": "PRVC: Elysium swap router site (fresh-wallet buys, fees streamed to stakers and burned) with a perps planner",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

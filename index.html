@@ -4,15 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#070e10" />
-    <title>PRVC — private trading on Elysium</title>
-    <meta name="description" content="Powered by PRVC: private trading on Elysium. A 1.5% fee in HYPE, and 100% of it goes back to PRVC holders and buybacks." />
-    <meta property="og:title" content="PRVC — powered by PRVC on Elysium" />
-    <meta property="og:description" content="Trade in the open. Stay unseen. 1.5% in HYPE, 100% back to PRVC holders and buybacks." />
+    <title>PRVC · swaps on Elysium, fees back to PRVC</title>
+    <meta name="description" content="PRVC routes HYPE swaps on Elysium into a fresh wallet you control. Its 1.5% fee goes back in full: half streamed to PRVC stakers, half used to buy and burn PRVC." />
+    <meta property="og:title" content="PRVC · swaps on Elysium, fees back to PRVC" />
+    <meta property="og:description" content="Buy into a fresh wallet you control. 1.5% fee in HYPE: half streamed to PRVC stakers, half buys and burns PRVC. The team keeps none of it." />
     <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <a class="skip" href="#trade">Skip to the app</a>
     <header class="nav">
       <a class="brand" href="#top" aria-label="PRVC home">
         <img src="/favicon.svg" alt="" width="28" height="28" />
@@ -20,36 +21,41 @@
       </a>
       <nav class="nav-links" aria-label="Main">
         <a href="#trade">Trade</a>
-        <a href="#desk">Perps desk</a>
-        <a href="#how">How it works</a>
+        <a href="#earn">Stake &amp; burn</a>
+        <a href="#desk">Perps planner</a>
         <a href="#fees">Fees</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#faq">FAQ</a>
+        <a href="#docs">Docs</a>
+        <a href="#risks">Risks</a>
       </nav>
-      <a class="btn btn-ghost nav-cta" href="#trade">Launch app</a>
+      <a class="btn btn-ghost nav-cta" href="#trade">Open the app</a>
     </header>
 
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span> Powered by PRVC · Elysium</p>
-          <h1>Trade in the open.<br /><span class="glow">Stay unseen.</span></h1>
-          <p class="lede">PRVC is the privacy layer for Elysium. Plan and trade without leaving a trail back to your wallet, and every fee you pay goes back to the people who hold and use PRVC.</p>
-          <div class="cta-row"><a class="btn btn-primary" href="#trade">Trade privately <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#fees">Where the fees go</a></div>
-          <dl class="stats"><div><dt>Network</dt><dd>Elysium · 99901</dd></div><div><dt>Observed block</dt><dd id="block">Checking…</dd></div><div><dt>Fee back to the community</dt><dd>100%</dd></div><div><dt>Fees collected</dt><dd id="hero-fees">—</dd></div><div><dt>PRVC burned</dt><dd id="hero-burned">—</dd></div></dl>
+          <p class="eyebrow"><span class="dot"></span> Elysium · chain 99901</p>
+          <h1>Keep your bag off your main wallet.<br /><span class="glow">Fees go back to PRVC.</span></h1>
+          <p class="lede">PRVC is a swap router for Elysium that delivers your tokens to a fresh wallet you control, and returns its whole 1.5% fee: half streamed to PRVC stakers, half used to buy PRVC and burn it.</p>
+          <div class="cta-row"><a class="btn btn-primary" href="#trade">Open the app <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#fees">Where the fee goes</a></div>
+          <dl class="stats" aria-live="polite">
+            <div><dt>Fees collected</dt><dd id="hero-fees">—</dd></div>
+            <div><dt>PRVC burned</dt><dd id="hero-burned">—</dd></div>
+            <div><dt>PRVC staked</dt><dd id="hero-staked">—</dd></div>
+            <div><dt>Streaming to stakers</dt><dd id="hero-rate">—</dd></div>
+          </dl>
+          <p class="live" id="live-state"><span class="pip"></span><span id="live-text">Reading Elysium…</span> · block <span id="block">—</span></p>
         </div>
         <div class="hero-3d" id="head" aria-hidden="true"></div>
       </section>
 
-
       <section class="section" id="trade">
-        <p class="eyebrow">Powered by PRVC · live on Elysium</p><h2>Trade from a wallet nobody is watching.</h2>
-        <p class="lede">Buy any token with a HYPE pool on Elysium's Uniswap v3. Your main wallet pays; the tokens land in a fresh wallet made in this browser, so copy-traders tracking you see nothing new in your bag. Sell from the fresh wallet whenever you like.</p>
+        <p class="eyebrow">The app</p><h2>Buy into a fresh wallet. Sell from it later.</h2>
+        <p class="lede">Buy any token that has a HYPE pool on Elysium's Uniswap v3. Your main wallet pays and the tokens land in a fresh wallet created and encrypted in this browser, so they never show up in your main wallet's holdings. The fee, what you pay and the minimum you receive are shown before you sign.</p>
         <p id="router-state" class="router-state">Checking the PRVC router…</p>
         <div class="app-grid">
           <article class="panel">
             <h3>1 · Fresh wallet</h3>
-            <p class="muted">Made and sealed in this browser with your passphrase. PRVC never sees the key.</p>
+            <p class="muted">Created and sealed in this browser with your passphrase (PBKDF2 + AES-GCM). PRVC never sees the key. Export a backup: if this browser's storage is cleared, the backup is the only way back in.</p>
             <dl class="kv"><div><dt>Address</dt><dd id="fresh-addr" class="mono">—</dd></div><div><dt>Balance</dt><dd id="fresh-bal">—</dd></div></dl>
             <label>Passphrase<input id="fresh-pass" type="password" autocomplete="off" maxlength="256" placeholder="At least 12 characters"></label>
             <div class="cta-row"><button id="fresh-create" class="btn btn-primary">Create fresh wallet</button><button id="fresh-unlock" class="btn btn-primary" hidden>Unlock</button><button id="fresh-export" class="btn btn-ghost" hidden>Export backup</button><button id="fresh-rotate" class="btn btn-ghost" hidden>New fresh wallet</button><label class="btn btn-ghost file-label">Restore backup<input id="fresh-import" type="file" accept="application/json"></label></div>
@@ -60,7 +66,7 @@
             <h3>2 · Buy</h3>
             <label>Token<input id="buy-token" list="token-list" placeholder="Pick or paste a token on Elysium" spellcheck="false" autocomplete="off"></label><datalist id="token-list"></datalist><div id="token-chips" class="chips"></div>
             <div class="row2"><label>Pay (HYPE)<input id="buy-amount" type="number" min="0" step="any" value="1"></label><label>Gas for fresh wallet<input id="buy-tip" type="number" min="0" step="any" value="0.02"></label></div>
-            <label>Slippage<select id="buy-slip"><option value="50">0.5%</option><option value="100" selected>1%</option><option value="300">3%</option><option value="1000">10%</option></select></label>
+            <label>Max slippage<select id="buy-slip"><option value="50">0.5%</option><option value="100" selected>1%</option><option value="300">3%</option><option value="1000">10%</option></select></label>
             <div class="cta-row"><button id="connect" class="btn btn-ghost">Connect wallet</button><button id="buy-go" class="btn btn-primary">Buy into fresh wallet</button></div>
             <p id="buy-quote" class="muted"></p><p id="buy-status" class="status" role="status"></p>
           </article>
@@ -69,34 +75,51 @@
             <label>Token address<input id="sell-token" placeholder="0x… token in your fresh wallet" spellcheck="false"></label>
             <div class="row2"><label>Amount<select id="sell-pct"><option value="25">25%</option><option value="50">50%</option><option value="100" selected>100%</option></select></label><label>Send HYPE to<select id="sell-to"><option value="fresh">Fresh wallet</option><option value="main">Main wallet (links them)</option></select></label></div>
             <div class="cta-row"><button id="sell-go" class="btn btn-primary">Sell from fresh wallet</button></div>
-            <p class="muted">The fresh wallet signs and pays its own gas. Sending HYPE back to your main wallet links the two on-chain.</p>
+            <p class="muted">The fresh wallet signs and pays its own gas. Sending the HYPE back to your main wallet links the two wallets on-chain.</p>
             <p id="sell-status" class="status" role="status"></p>
           </article>
-          <article class="panel">
-            <h3>Stake PRVC · earn the fees</h3>
-            <p class="muted">Half of every 1.5% fee is paid in HYPE to PRVC stakers, pro rata.</p>
-            <dl class="kv"><div><dt>Your stake</dt><dd id="my-staked">—</dd></div><div><dt>Claimable</dt><dd id="my-earned" class="up">—</dd></div></dl>
-            <label>Amount (PRVC)<input id="stake-amount" type="number" min="0" step="any" placeholder="0"></label>
-            <div class="cta-row"><button id="stake-go" class="btn btn-primary">Stake</button><button id="unstake-go" class="btn btn-ghost">Unstake</button><button id="claim-go" class="btn btn-ghost">Claim HYPE</button></div>
-            <p id="stake-status" class="status" role="status"></p>
+          <article class="panel panel-note">
+            <h3>What this does and does not hide</h3>
+            <ul class="plain">
+              <li><b>Hidden from:</b> portfolio trackers and copy-traders that watch your main wallet's holdings.</li>
+              <li><b>Not hidden:</b> the swap itself. The router transaction is public and names both wallets, so anyone who looks can link them.</li>
+              <li>Not a mixer, not anonymity, no shielded pool. Use it for a cleaner main wallet, not to hide from investigators.</li>
+            </ul>
           </article>
         </div>
-        <div class="ledger">
-          <div><span>Fees collected</span><b id="s-fees">—</b></div><div><span>Paid to stakers</span><b id="s-paid">—</b></div><div><span>PRVC staked</span><b id="s-staked">—</b></div><div><span>Waiting to burn</span><b id="s-pending">—</b></div><div><span>PRVC burned</span><b id="s-burned">—</b></div>
-          <button id="buyback-go" class="btn btn-ghost">Run buyback &amp; burn</button>
+      </section>
+
+      <section class="section" id="earn">
+        <p class="eyebrow">Stake &amp; burn</p><h2>Half to stakers, half to the burn.</h2>
+        <div class="app-grid">
+          <article class="panel">
+            <h3>Stake PRVC, earn HYPE</h3>
+            <p class="muted">Half of every fee is paid to the staking vault, then streamed to stakers evenly over the next 7 days, pro rata to stake. Staking right before a big fee and leaving right after earns only those seconds. No lockup: unstake and claim any time.</p>
+            <dl class="kv"><div><dt>Your stake</dt><dd id="my-staked">—</dd></div><div><dt>Claimable</dt><dd id="my-earned" class="up">—</dd></div></dl>
+            <label>Amount (PRVC)<input id="stake-amount" type="number" min="0" step="any" placeholder="0"></label>
+            <div class="cta-row"><button id="stake-go" class="btn btn-primary">Stake</button><button id="unstake-go" class="btn btn-ghost">Unstake</button><button id="claim-go" class="btn btn-ghost">Claim HYPE</button><a id="buy-prvc" class="btn btn-ghost" hidden target="_blank" rel="noopener noreferrer">Buy PRVC on Montra ↗</a></div>
+            <p id="stake-status" class="status" role="status"></p>
+          </article>
+          <article class="panel">
+            <h3>Buyback &amp; burn</h3>
+            <p class="muted">The other half goes to the burner contract. It can only do one thing with HYPE: buy PRVC in its Montra pool and send it to 0x…dEaD. Each run spends at most a fixed cap, at most once per cooldown, with a quoted minimum out, so a sandwich makes the run revert instead of overpaying.</p>
+            <dl class="kv">
+              <div><dt>Waiting to burn</dt><dd id="s-pending">—</dd></div>
+              <div><dt>HYPE spent on buybacks</dt><dd id="s-spent">—</dd></div>
+              <div><dt>Next run</dt><dd id="s-next">—</dd></div>
+            </dl>
+            <div class="cta-row"><button id="burn-go" class="btn btn-ghost">Run the burn (if open)</button><button id="claimfees-go" class="btn btn-ghost">Pull Montra fees</button></div>
+            <p id="stats-status" class="status" role="status"></p>
+          </article>
         </div>
-        <p id="stats-status" class="status" role="status"></p>
-        <p class="note">Privacy here means your main wallet's holdings stay clean: trackers following it do not see the bag. The router transaction itself is public, so a determined on-chain investigator can still connect the two wallets. Non-custodial: the router has no owner and cannot be upgraded.</p>
+        <div class="ledger" aria-live="polite">
+          <div><span>Fees collected</span><b id="s-fees">—</b></div><div><span>Sent to stakers</span><b id="s-holders">—</b></div><div><span>Claimed by stakers</span><b id="s-paid">—</b></div><div><span>PRVC staked</span><b id="s-staked">—</b></div><div><span>PRVC burned</span><b id="s-burned">—</b></div><div><span>Of supply</span><b id="s-burnpct">—</b></div>
+        </div>
       </section>
-      <section class="section" id="deploy" hidden>
-        <p class="eyebrow">Owner · one transaction</p><h2>Deploy the PRVC router</h2>
-        <p class="lede">Needs the PRVC token on Elysium and a PRVC/WHYPE Uniswap v3 pool for the buyback. The router deploys its staking vault in the same transaction. No owner; nothing can be changed later.</p>
-        <div class="row2"><label>PRVC token address<input id="deploy-prvc" placeholder="0x…" spellcheck="false"></label><label>PRVC/WHYPE pool fee<select id="deploy-fee"><option value="10000">1%</option><option value="3000" selected>0.3%</option><option value="500">0.05%</option><option value="100">0.01%</option></select></label></div>
-        <div class="cta-row"><button id="deploy-go" class="btn btn-primary">Deploy router</button></div>
-        <p id="deploy-status" class="status" role="status"></p>
-      </section>
+
       <section class="section" id="desk">
-        <p class="eyebrow">Perps desk · every Hyperliquid market</p><h2>Plan it before anyone sees it.</h2>
+        <p class="eyebrow">Perps planner · every Hyperliquid market</p><h2>Size a perp before you open it.</h2>
+        <p class="lede">A calculator, not an exchange: PRVC does not place perps orders and charges nothing here. It reads live Hyperliquid marks and works out margin, an isolated-margin liquidation estimate, taker fees and P&amp;L for a price move. Place the trade on Hyperliquid yourself.</p>
         <div class="desk-grid"><div class="desk-fields">
           <label>Market<select id="asset"><option>BTC</option><option>ETH</option><option>HYPE</option></select></label>
           <label>Direction<select id="side"><option>Long</option><option>Short</option></select></label>
@@ -105,44 +128,64 @@
           <label>Price move (%)<input id="move" type="number" min="-99.99" max="1000" step="any" value="5"></label>
           <dl class="mkt"><div><dt>Funding</dt><dd id="funding">—</dd></div><div><dt>24h volume</dt><dd id="mkt-vol">—</dd></div><div><dt>Open interest</dt><dd id="mkt-oi">—</dd></div></dl>
         </div><div class="quote"><div class="quote-head"><h3 id="symbol">BTC-PERP</h3><button id="refresh" class="btn btn-ghost">Refresh</button></div>
-          <dl><div><dt>Mark price</dt><dd id="mark">—</dd></div><div><dt>Position quantity</dt><dd id="qty">—</dd></div><div><dt>Margin</dt><dd id="margin">—</dd></div><div><dt>Liquidation (est.)</dt><dd id="liq">—</dd></div><div><dt>Scenario price</dt><dd id="exit">—</dd></div><div><dt>Gross P&amp;L</dt><dd id="pnl">—</dd></div><div><dt>Exchange fees (open + close)</dt><dd id="fees">—</dd></div><div><dt>PRVC fee (1.5% of margin)</dt><dd id="prvc-fee">—</dd></div><div class="net-row"><dt>Net P&amp;L</dt><dd id="net">—</dd></div></dl><p id="feed" role="status">Checking Hyperliquid…</p>
-        </div></div><p class="note">Live Hyperliquid marks, refreshed every 30 seconds. Liquidation is an isolated-margin estimate; funding and slippage are excluded. Planning only: nothing is sent anywhere.</p>
+          <dl><div><dt>Mark price</dt><dd id="mark">—</dd></div><div><dt>Position quantity</dt><dd id="qty">—</dd></div><div><dt>Margin</dt><dd id="margin">—</dd></div><div><dt>Liquidation (est.)</dt><dd id="liq">—</dd></div><div><dt>Scenario price</dt><dd id="exit">—</dd></div><div><dt>Gross P&amp;L</dt><dd id="pnl">—</dd></div><div><dt>Hyperliquid taker fees (open + close)</dt><dd id="fees">—</dd></div><div class="net-row"><dt>Net P&amp;L (before funding)</dt><dd id="net">—</dd></div></dl><p id="feed" role="status">Checking Hyperliquid…</p>
+        </div></div><p class="note">Live Hyperliquid marks, refreshed every 30 seconds. Liquidation is an isolated-margin estimate using half the initial margin at max leverage as maintenance; funding and slippage are excluded. Nothing you type is sent anywhere.</p>
         <details class="vault"><summary>Save or restore an encrypted draft</summary>
-          <p>A passphrase locks the market, direction, size and scenario in a downloadable file. Restoring it uses the current market snapshot. Keep the passphrase to reopen it.</p>
+          <p>A passphrase locks the market, direction, size, leverage and move in a downloadable file (PBKDF2-SHA256, 600,000 iterations, AES-256-GCM). Restoring it uses the current market snapshot. Lose the passphrase and the file cannot be opened.</p>
           <label>Draft passphrase<input id="pass" type="password" autocomplete="off" maxlength="256" placeholder="At least 12 characters"></label>
           <div class="cta-row"><button id="save" class="btn btn-primary">Save encrypted file</button><label class="btn btn-ghost file-label">Restore file<input id="restore" type="file" accept=".prvc,application/json"></label></div><p id="vault-status" role="status"></p>
         </details>
       </section>
 
-
       <section class="section" id="how">
-        <p class="eyebrow">How it works</p><h2>Three steps. No trail.</h2>
+        <p class="eyebrow">How it works</p><h2>Three contracts, no team cut.</h2>
         <ol class="steps">
-          <li><span>1</span><h3>Plan in private</h3><p>Size the trade on the desk. Nothing leaves your browser; seal the draft with a passphrase if you want to keep it.</p></li>
-          <li><span>2</span><h3>Buy into a fresh wallet</h3><p>Your main wallet pays, the PRVC router swaps on Uniswap v3, and the tokens land in a fresh wallet only you hold. The 1.5% fee is shown before you sign.</p></li>
-          <li><span>3</span><h3>Get paid back</h3><p>Half of every fee goes to PRVC stakers in HYPE. The other half buys PRVC and burns it.</p></li>
+          <li><span>1</span><h3>Router</h3><p>Swaps HYPE ↔ any token with a HYPE pool on Elysium's Uniswap v3 and takes 1.5% of the HYPE side. It keeps nothing between transactions and has no owner, no admin and no upgrade path.</p></li>
+          <li><span>2</span><h3>Staking vault</h3><p>Receives half of each fee and streams it to PRVC stakers over 7 days. No owner. HYPE that streams while nobody is staked is held and re-streamed.</p></li>
+          <li><span>3</span><h3>Burner</h3><p>Receives the other half (plus PRVC's own Montra creator fees, split the same way) and buys PRVC to burn it, in capped, cooled-down, min-out-protected runs.</p></li>
         </ol>
       </section>
+
       <section class="section" id="fees">
-        <p class="eyebrow">Powered by PRVC</p><h2>1.5% in HYPE. 100% goes back.</h2>
-        <p class="lede">Every swap through the PRVC router pays a flat 1.5% in HYPE: on buys, of the HYPE you pay; on sells, of the HYPE you receive. None of it is kept by the team. It is split in two, every time:</p>
-        <div class="fee-split" role="img" aria-label="50% to PRVC holders who trade through PRVC, 50% buyback and burn">
-          <div class="fee-part holders"><b>50%</b><h3>Back to PRVC holders</h3><p>Paid in HYPE to PRVC holders who stake in the PRVC vault, in proportion to their stake. Claim any time.</p></div>
-          <div class="fee-part burn"><b>50%</b><h3>Buyback and burn</h3><p>Used to buy PRVC on the market and burn it, permanently shrinking the supply. Every buy and burn transaction is published.</p></div>
+        <p class="eyebrow">Fees</p><h2>1.5% in HYPE. 100% goes back.</h2>
+        <p class="lede">Every swap through the router pays a flat 1.5% in HYPE: on buys, of the HYPE you pay; on sells, of the HYPE you receive. Network gas and the pool's own swap fee are separate. Nothing goes to the team.</p>
+        <div class="fee-split" role="img" aria-label="50% streamed to PRVC stakers, 50% buyback and burn">
+          <div class="fee-part holders"><b>50%</b><h3>Streamed to stakers</h3><p>Paid in HYPE to PRVC staked in the vault, spread over 7 days, pro rata. Claim any time.</p></div>
+          <div class="fee-part burn"><b>50%</b><h3>Buyback and burn</h3><p>Buys PRVC in its Montra pool and sends it to 0x…dEaD, shrinking the supply. Every run is an on-chain transaction.</p></div>
         </div>
         <div class="fee-calc"><label>Route<input id="route" type="number" min="0" step="any" value="100"><span>HYPE</span></label>
-          <dl><div><dt>PRVC fee (1.5%)</dt><dd id="f-fee">1.5 HYPE</dd></div><div><dt>To PRVC holders</dt><dd id="f-holders" class="up">0.75 HYPE</dd></div><div><dt>Buyback &amp; burn</dt><dd id="f-burn" class="burn">0.75 HYPE</dd></div><div><dt>Kept by the team</dt><dd>0</dd></div></dl></div>
-        <p class="note">The fee is shown before you sign, alongside what you pay and the minimum you receive. Network gas is separate.</p>
+          <dl><div><dt>Fee (1.5%)</dt><dd id="f-fee">1.5 HYPE</dd></div><div><dt>To stakers</dt><dd id="f-holders" class="up">0.75 HYPE</dd></div><div><dt>Buyback &amp; burn</dt><dd id="f-burn" class="burn">0.75 HYPE</dd></div><div><dt>Kept by the team</dt><dd>0</dd></div></dl></div>
       </section>
-      <section class="section faq" id="privacy"><h2>What stays private?</h2><details open><summary>Who sees the position I enter?</summary><p>PRVC calculates the scenario in this tab. Size, direction and passphrase stay on your device. Closing or refreshing the page clears the draft unless you export a file.</p></details>
-      <details><summary>Which services does my browser contact?</summary><p>The Elysium RPC supplies the block height. Hyperliquid supplies public market snapshots. Both receive ordinary connection information, including your IP address. Each market refresh requests the same public dataset.</p></details></section>
-      <section class="section faq" id="faq"><h2>FAQ</h2><details><summary>How private is it?</summary><p>Your bag lives in a fresh wallet instead of your main one, so wallet trackers and copy-traders watching your main wallet see nothing. The router transaction is public, so it is not anonymity against a determined investigator. The 1.5% fee applies to swaps through the router only, never to planning.</p></details><details><summary>Do I need an extension or app?</summary><p>No. PRVC runs in the browser: open the site and go.</p></details><details><summary>How do I earn from the fees?</summary><p>Stake PRVC in the vault. Half of every fee is paid in HYPE to stakers in proportion to their stake, claimable any time. The other half buys back PRVC and burns it; anyone can trigger the buyback.</p></details><details><summary>What protects the draft file?</summary><p>Your browser derives a key from your passphrase using PBKDF2 and encrypts the draft with AES-GCM. The file can be opened on another device with PRVC and the same passphrase.</p></details></section>
+
+      <section class="section faq" id="docs">
+        <p class="eyebrow">Docs &amp; FAQ</p><h2>How it works, in detail.</h2>
+        <dl class="contracts" id="contracts"><div><dt>Network</dt><dd>Elysium · chain 99901 · gas in HYPE</dd></div><div><dt>PRVC token</dt><dd id="c-prvc" class="mono">Not launched yet</dd></div><div><dt>Router</dt><dd id="c-router" class="mono">Not deployed yet</dd></div><div><dt>Staking vault</dt><dd id="c-vault" class="mono">—</dd></div><div><dt>Burner</dt><dd id="c-burner" class="mono">—</dd></div></dl>
+        <details><summary>What is PRVC?</summary><p>PRVC is a token launched on Montra, Elysium's launchpad, paired with HYPE in a Uniswap v4 pool. It is the token the router's fees flow back to: stake it to earn HYPE, and the burn buys it back. Buy it on Montra; the router itself only routes Uniswap v3 tokens.</p></details>
+        <details><summary>How does the fresh wallet work?</summary><p>The app generates a private key in your browser and stores it encrypted with your passphrase in this browser's storage. Buys send tokens to it, plus an optional bit of HYPE so it can pay gas to sell later. Export the encrypted backup and keep it somewhere safe; "New fresh wallet" keeps old wallets in the backup so their funds stay recoverable.</p></details>
+        <details><summary>How private is it, really?</summary><p>Your main wallet's holdings stay clean, so trackers and copy-traders that follow it see nothing new. But the router transaction is public and lists the payer and the recipient, so anyone looking at that transaction can link the two wallets. Sending sale proceeds back to your main wallet links them again. PRVC is not a mixer and offers no anonymity.</p></details>
+        <details><summary>Why are staking rewards streamed instead of paid at once?</summary><p>If a fee landed on stakers instantly, someone could stake a large amount right before a big swap and unstake right after, taking most of that fee. Streaming each payment over 7 days means a staker earns in proportion to stake <em>and</em> time staked.</p></details>
+        <details><summary>Who runs the buyback, and can it be sandwiched?</summary><p>An operator (named by the burner's owner) runs it with a minimum out quoted just before sending, capped per run and limited to once per cooldown. If the price is pushed before the run lands, it reverts and spends nothing. If the operator stops for a day, anyone can run a burn at a tenth of the cap with their own minimum. The owner can only change the operator; there is no function to withdraw HYPE.</p></details>
+        <details><summary>Does PRVC trade perps for me?</summary><p>No. The perps planner is a calculator over public Hyperliquid data. It does not place orders, hold funds or charge a fee.</p></details>
+        <details><summary>Which services does my browser contact?</summary><p>The Elysium RPC (balances, quotes, transactions) and Hyperliquid's public API (market data). Both see ordinary connection data such as your IP address. Your passphrases and keys never leave the browser.</p></details>
+      </section>
+
+      <section class="section" id="risks">
+        <p class="eyebrow">Risks</p><h2>Read this before you use it.</h2>
+        <ul class="risks">
+          <li><b>Unaudited code.</b> The contracts are tested against a fork of live Elysium state but have not been audited. Bugs can lose funds.</li>
+          <li><b>Your key, your loss.</b> The fresh wallet lives in your browser. Clearing site data without an exported backup, or forgetting the passphrase, loses it.</li>
+          <li><b>Not anonymous.</b> Swaps are public transactions that link your main and fresh wallets.</li>
+          <li><b>Market risk.</b> Tokens on Elysium, PRVC included, can be illiquid and volatile, and can go to zero. Staking rewards depend on swap volume and are not guaranteed.</li>
+          <li><b>Operator dependency.</b> The buyback pace depends on the operator; the public fallback is slower by design.</li>
+          <li><b>Planner estimates.</b> Liquidation prices and P&amp;L in the perps planner are estimates. Hyperliquid's own numbers are what count.</li>
+        </ul>
+      </section>
     </main>
 
-    <section class="final"><h2>Go private on Elysium.</h2><div class="cta-row"><a class="btn btn-primary" href="#trade">Trade privately</a><span id="ca" class="ca" hidden></span><a id="x" class="btn btn-ghost" hidden target="_blank" rel="noopener noreferrer">Follow on X</a></div></section>
+    <section class="final"><h2>Trade from a clean wallet. Fees back to PRVC.</h2><div class="cta-row"><a class="btn btn-primary" href="#trade">Open the app</a><span id="ca" class="ca" hidden></span><a id="x" class="btn btn-ghost" hidden target="_blank" rel="noopener noreferrer">Follow on X</a></div></section>
     <footer class="foot">
-      <span>© PRVC · Independent; not affiliated with Hyperliquid or Kinetiq. Not financial advice.</span>
-      <span class="mono">Powered by PRVC · Elysium</span>
+      <span>© PRVC · Independent; not affiliated with Hyperliquid, Kinetiq or Montra. Unaudited software. Not financial advice.</span>
+      <span class="mono">Elysium · 99901</span>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

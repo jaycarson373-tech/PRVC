@@ -1,9 +1,10 @@
-// PRVC app: buy into a fresh wallet, sell out of it, stake PRVC for fees, run the buyback.
+// PRVC app: buy into a fresh wallet, sell out of it, stake PRVC for streamed fees, run the guarded burn.
 // Main wallet = the user's injected wallet. Fresh wallet = a key made in this browser, sealed with a
 // passphrase in localStorage (and exportable). PRVC never sees either key.
 import { createPublicClient, createWalletClient, custom, http, defineChain, formatEther, parseEther, parseAbi, isAddress, maxUint256, type Address, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
-import { routerAbi, routerBytecode, vaultAbi } from './generated/contracts';
+import { routerAbi, vaultAbi, burnerAbi } from './generated/contracts';
+import { minOutFor, burnedPercent, opensIn, amount } from './onchain';
 import { sealText, openText } from './draft';
 import { loadTokens, type ListedToken } from './tokens';
 import { encodeFunctionData, decodeFunctionResult } from 'viem';
@@ -26,12 +27,13 @@ const val = (id: string) => ($(id) as HTMLInputElement).value.trim();
 const say = (id: string, msg: string, ok = true, hash?: string) => { const el = $(id); el.className = 'status ' + (ok ? 'ok' : 'err'); el.innerHTML = ''; el.append(msg); if (hash) { const a = document.createElement('a'); a.href = `${EXPLORER}/tx/${hash}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' view'; el.append(a); } };
 const hype = (wei: bigint) => { const v = Number(formatEther(wei)); return (v === 0 ? '0' : v >= 1 ? v.toFixed(3) : v.toPrecision(3)) + ' HYPE'; };
 const units = (raw: bigint, d: number) => (Number(raw) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: 4 });
+/** Placeholder min-out for eth_call quotes only. Signed transactions always use minOutFor(quote, …). */
+const QUOTE_ONLY = 1n;
+const MONTRA_TOKEN = 'https://montramarkets.xyz/token/';
 
 function routerAddress(): Address | null {
   const env = String(import.meta.env.VITE_PRVC_ROUTER || '').trim();
-  if (isAddress(env)) return env;
-  try { const l = localStorage.getItem('prvc:router'); if (l && isAddress(l)) return l; } catch {}
-  return null;
+  return isAddress(env) ? env : null;
 }
 const ROUTER = routerAddress();
 
@@ -142,11 +144,11 @@ async function buy() {
   const t = await token(val('buy-token'));
   const amount = parseEther(val('buy-amount') || '0'), tip = parseEther(val('buy-tip') || '0');
   if (amount <= 0n) throw Error('Enter an amount of HYPE.');
-  const args = [t.address, t.fee, 1n, fresh.address, tip] as const;
+  const args = [t.address, t.fee, QUOTE_ONLY, fresh.address, tip] as const;
   const sim = await client.simulateContract({ account: main, address: ROUTER, abi: routerAbi, functionName: 'buy', args, value: amount + tip });
   const quote = sim.result as bigint;
-  const minOut = (quote * BigInt(10_000 - Number(val('buy-slip') || '100'))) / 10_000n;
-  $('buy-quote').textContent = `≈ ${units(quote, t.decimals)} ${t.symbol} to your fresh wallet · fee ${hype((amount * 150n) / 10_000n)}`;
+  const minOut = minOutFor(quote, Number(val('buy-slip') || '100'));
+  $('buy-quote').textContent = `≈ ${units(quote, t.decimals)} ${t.symbol} (at least ${units(minOut, t.decimals)}) to your fresh wallet · PRVC fee ${hype((amount * 150n) / 10_000n)}`;
   await send('buy-status', `Buy ${t.symbol}`, () => mainWallet().writeContract({ address: ROUTER, abi: routerAbi, functionName: 'buy', args: [t.address, t.fee, minOut, fresh!.address, tip], value: amount + tip }));
   remember(t.address);
 }
@@ -162,12 +164,13 @@ async function sell() {
   const to = (val('sell-to') === 'main' && main) ? main : fresh!.address;
   const allowance = await client.readContract({ address: t.address, abi: erc20, functionName: 'allowance', args: [fresh!.address, ROUTER] });
   if (allowance < amount) await send('sell-status', `Approve ${t.symbol}`, () => w.writeContract({ address: t.address, abi: erc20, functionName: 'approve', args: [ROUTER, maxUint256] }));
-  const sim = await client.simulateContract({ account: fresh!, address: ROUTER, abi: routerAbi, functionName: 'sell', args: [t.address, t.fee, amount, 1n, to] });
-  const minOut = ((sim.result as bigint) * 9900n) / 10_000n;
+  const sim = await client.simulateContract({ account: fresh!, address: ROUTER, abi: routerAbi, functionName: 'sell', args: [t.address, t.fee, amount, QUOTE_ONLY, to] });
+  const minOut = minOutFor(sim.result as bigint, 100);
   await send('sell-status', `Sell ${t.symbol}`, () => w.writeContract({ address: ROUTER, abi: routerAbi, functionName: 'sell', args: [t.address, t.fee, amount, minOut, to] }));
 }
 
 let vault: Address | null = null, prvcToken: Address | null = null;
+const erc20Supply = parseAbi(['function totalSupply() view returns (uint256)']);
 async function stake(kind: 'stake' | 'unstake' | 'claim') {
   if (!ROUTER || !vault || !prvcToken) throw Error('The PRVC router is not deployed yet.');
   const w = mainWallet();
@@ -182,24 +185,24 @@ async function stake(kind: 'stake' | 'unstake' | 'claim') {
   return send('stake-status', 'Unstake PRVC', () => w.writeContract({ address: vault!, abi: vaultAbi, functionName: 'unstake', args: [amount] }));
 }
 
-async function buyback() {
-  if (!ROUTER) throw Error('The PRVC router is not deployed yet.');
-  await send('stats-status', 'Buy back and burn', () => mainWallet().writeContract({ address: ROUTER, abi: routerAbi, functionName: 'buyback', args: [1n] }));
+// The burner refuses a zero min-out. The run is quoted from the caller's own account right before
+// sending, and a price push of more than 1% before it lands makes it revert, spending nothing.
+async function burnNow() {
+  if (!burner) throw Error('The PRVC burner is not deployed yet.');
+  if (!main) throw Error('Connect your wallet first.');
+  const [amount, allowed, opensAt] = await client.readContract({ address: burner, abi: burnerAbi, functionName: 'nextRun', args: [main] });
+  if (!allowed) throw Error(`Not open for this wallet yet (${opensIn(opensAt)}). The operator runs burns; anyone can after a day of operator silence.`);
+  if (amount === 0n) throw Error('Nothing is waiting to burn.');
+  const sim = await client.simulateContract({ account: main, address: burner, abi: burnerAbi, functionName: 'burn', args: [QUOTE_ONLY] });
+  const minOut = minOutFor(sim.result as bigint, 100);
+  await send('stats-status', `Burn ${hype(amount)} of PRVC (min ${units(minOut, 18)})`, () => mainWallet().writeContract({ address: burner!, abi: burnerAbi, functionName: 'burn', args: [minOut] }));
 }
-
-async function deploy() {
-  const prvc = val('deploy-prvc'), fee = Number(val('deploy-fee'));
-  if (!isAddress(prvc)) throw Error('Paste the PRVC token address on Elysium.');
-  const pool = await client.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getPool', args: [prvc, WHYPE, fee] });
-  if (/^0x0+$/.test(pool)) throw Error('There is no PRVC/WHYPE pool at that fee tier yet. Create it first, or pick the tier it trades on.');
-  say('deploy-status', 'Deploying…');
-  const hash = await mainWallet().deployContract({ abi: routerAbi, bytecode: routerBytecode, args: [FACTORY, WHYPE, prvc, fee] });
-  const r = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
-  if (r.status !== 'success' || !r.contractAddress) throw Error('Deployment reverted.');
-  localStorage.setItem('prvc:router', r.contractAddress);
-  say('deploy-status', `Router deployed at ${r.contractAddress}. Set VITE_PRVC_ROUTER to it in Vercel and redeploy to publish it for everyone.`, true, hash);
+async function claimFees() {
+  if (!burner) throw Error('The PRVC burner is not deployed yet.');
+  const owed = await client.readContract({ address: burner, abi: burnerAbi, functionName: 'claimable' });
+  if (owed === 0n) throw Error('No Montra fees are waiting right now.');
+  await send('stats-status', `Pull ${hype(owed)} of Montra fees`, () => mainWallet().writeContract({ address: burner!, abi: burnerAbi, functionName: 'claimFees' }));
 }
-
 
 // ------------------------------------------------------------------ live quote, picker, holdings
 const QUOTER = '0x000000000000000000000000000000000000dEaD' as Address;
@@ -211,7 +214,7 @@ async function quote() {
     const t = await token(val('buy-token'));
     const amount = parseEther(val('buy-amount') || '0');
     if (amount <= 0n) { el.textContent = ''; return; }
-    const data = encodeFunctionData({ abi: routerAbi, functionName: 'buy', args: [t.address, t.fee, 1n, QUOTER, 0n] });
+    const data = encodeFunctionData({ abi: routerAbi, functionName: 'buy', args: [t.address, t.fee, QUOTE_ONLY, QUOTER, 0n] });
     const r = await client.call({ account: QUOTER, to: ROUTER, data, value: amount, stateOverride: [{ address: QUOTER, balance: amount + parseEther('1') }] });
     const out = decodeFunctionResult({ abi: routerAbi, functionName: 'buy', data: r.data! }) as bigint;
     const fee = (amount * 150n) / 10_000n;
@@ -265,26 +268,56 @@ async function holdings() {
 }
 
 // ------------------------------------------------------------------ live state
+const setText = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+const link = (id: string, a: Address) => {
+  const el = document.getElementById(id); if (!el) return;
+  const x = document.createElement('a'); x.href = `${EXPLORER}/address/${a}`; x.target = '_blank'; x.rel = 'noopener'; x.textContent = a;
+  el.replaceChildren(x);
+};
+let burner: Address | null = null;
+function live(state: 'live' | 'idle' | 'down', msg: string) { $('live-state').dataset.state = state; setText('live-text', msg); }
+
 async function refresh() {
   try {
     if (fresh) { $('fresh-bal').textContent = hype(await client.getBalance({ address: fresh.address })); void holdings(); }
-    if (!ROUTER) { $('router-state').textContent = 'Router not deployed yet. Trading opens the moment it is.'; return; }
+    if (!ROUTER) {
+      $('router-state').textContent = 'The router is not deployed yet. Trading opens at launch; until then you can explore the app and the perps planner.';
+      live('idle', 'Pre-launch: contracts not deployed yet');
+      return;
+    }
     $('router-state').innerHTML = `Router <a href="${EXPLORER}/address/${ROUTER}" target="_blank" rel="noopener">${ROUTER.slice(0, 6)}…${ROUTER.slice(-4)}</a> · Elysium`;
     const c = { address: ROUTER, abi: routerAbi } as const;
-    const [v, p, fees, pending, burned] = await Promise.all([
-      client.readContract({ ...c, functionName: 'vault' }), client.readContract({ ...c, functionName: 'prvc' }),
-      client.readContract({ ...c, functionName: 'totalFees' }), client.readContract({ ...c, functionName: 'burnPending' }), client.readContract({ ...c, functionName: 'totalBurned' }),
+    const [v, b, fees] = await Promise.all([
+      client.readContract({ ...c, functionName: 'vault' }), client.readContract({ ...c, functionName: 'burner' }), client.readContract({ ...c, functionName: 'totalFees' }),
     ]);
-    vault = v as Address; prvcToken = p as Address;
-    const [staked, paid] = await Promise.all([client.readContract({ address: vault, abi: vaultAbi, functionName: 'totalStaked' }), client.readContract({ address: vault, abi: vaultAbi, functionName: 'totalPaid' })]);
-    for (const [id, v] of [['hero-fees', hype(fees as bigint)], ['hero-burned', units(burned as bigint, 18) + ' PRVC']] as const) { const el = document.getElementById(id); if (el) el.textContent = v; }
-    $('s-fees').textContent = hype(fees as bigint); $('s-pending').textContent = hype(pending as bigint);
-    $('s-burned').textContent = units(burned as bigint, 18) + ' PRVC'; $('s-staked').textContent = units(staked as bigint, 18) + ' PRVC'; $('s-paid').textContent = hype(paid as bigint);
+    vault = v; burner = b;
+    const [p, staked, paid, received, perDay, burned, spent, waiting, operator] = await Promise.all([
+      client.readContract({ address: vault, abi: vaultAbi, functionName: 'prvc' }),
+      client.readContract({ address: vault, abi: vaultAbi, functionName: 'totalStaked' }),
+      client.readContract({ address: vault, abi: vaultAbi, functionName: 'totalPaid' }),
+      client.readContract({ address: vault, abi: vaultAbi, functionName: 'totalReceived' }),
+      client.readContract({ address: vault, abi: vaultAbi, functionName: 'rewardsPerDay' }),
+      client.readContract({ address: burner, abi: burnerAbi, functionName: 'totalBurned' }),
+      client.readContract({ address: burner, abi: burnerAbi, functionName: 'totalHypeSpent' }),
+      client.getBalance({ address: burner }),
+      client.readContract({ address: burner, abi: burnerAbi, functionName: 'operator' }),
+    ]);
+    prvcToken = p;
+    const supply = await client.readContract({ address: prvcToken, abi: erc20Supply, functionName: 'totalSupply' }).catch(() => 0n);
+    const [, , opensAt] = await client.readContract({ address: burner, abi: burnerAbi, functionName: 'nextRun', args: [operator] });
+    setText('hero-fees', amount(fees) + ' HYPE'); setText('hero-burned', amount(burned) + ' PRVC');
+    setText('hero-staked', amount(staked) + ' PRVC'); setText('hero-rate', amount(perDay) + ' HYPE/day');
+    setText('s-fees', hype(fees)); setText('s-holders', hype(received)); setText('s-paid', hype(paid)); setText('s-staked', units(staked, 18) + ' PRVC');
+    setText('s-burned', units(burned, 18) + ' PRVC'); setText('s-burnpct', supply > 0n ? burnedPercent(burned, supply).toFixed(2) + '%' : '—');
+    setText('s-pending', hype(waiting)); setText('s-spent', hype(spent)); setText('s-next', waiting > 0n ? 'Operator ' + opensIn(opensAt) : 'Nothing waiting');
+    link('c-router', ROUTER); link('c-vault', vault); link('c-burner', burner); link('c-prvc', prvcToken);
+    const buyLink = $('buy-prvc') as HTMLAnchorElement; buyLink.href = MONTRA_TOKEN + prvcToken; buyLink.hidden = false;
     if (main) {
       const [mine, earned] = await Promise.all([client.readContract({ address: vault, abi: vaultAbi, functionName: 'staked', args: [main] }), client.readContract({ address: vault, abi: vaultAbi, functionName: 'earned', args: [main] })]);
-      $('my-staked').textContent = units(mine as bigint, 18) + ' PRVC'; $('my-earned').textContent = hype(earned as bigint);
+      $('my-staked').textContent = units(mine, 18) + ' PRVC'; $('my-earned').textContent = hype(earned);
     }
-  } catch { /* the next refresh will try again */ }
+    live('live', 'Live from Elysium');
+  } catch { live('down', 'Elysium RPC unreachable; retrying'); }
 }
 
 // ------------------------------------------------------------------ wiring
@@ -305,11 +338,9 @@ on('sell-go', 'sell-status', sell);
 on('stake-go', 'stake-status', () => stake('stake'));
 on('unstake-go', 'stake-status', () => stake('unstake'));
 on('claim-go', 'stake-status', () => stake('claim'));
-on('buyback-go', 'stats-status', buyback);
-on('deploy-go', 'deploy-status', deploy);
+on('burn-go', 'stats-status', burnNow);
+on('claimfees-go', 'stats-status', claimFees);
 ($('fresh-import') as HTMLInputElement).addEventListener('change', (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) importFresh(f).catch((err) => say('fresh-status', err.message, false)); });
-if (location.hash === '#deploy') $('deploy').hidden = false;
-addEventListener('hashchange', () => { if (location.hash === '#deploy') $('deploy').hidden = false; });
 showFresh();
 void refresh();
 void picker();
