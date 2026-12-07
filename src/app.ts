@@ -315,7 +315,7 @@ async function refresh() {
     if (main) {
       const [mine, earned] = await Promise.all([client.readContract({ address: vault, abi: vaultAbi, functionName: 'staked', args: [main] }), client.readContract({ address: vault, abi: vaultAbi, functionName: 'earned', args: [main] })]);
       $('my-staked').textContent = units(mine, 18) + ' PRVC'; $('my-earned').textContent = hype(earned);
-    }
+    } else { setText('my-staked', 'Connect to see'); setText('my-earned', '—'); }
     live('live', 'Live from Elysium');
   } catch { live('down', 'Elysium RPC unreachable; retrying'); }
 }

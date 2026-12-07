@@ -1,5 +1,6 @@
 // Fork tests on live Elysium state (chain 99901): the real Montra factory, hook and Uniswap v4 PoolManager,
-// the real Uniswap v3 factory and WHYPE, and a real traded v3 pool (INFINITE/WHYPE).
+// the real Uniswap v3 factory and WHYPE, and a real traded v3 pool (PERPME/WHYPE, 1% tier, ~94 HYPE deep at
+// the pinned block; pick another liquid pool if you move FORK_BLOCK).
 // PRVC is launched on Montra through scripts/lib/suite.ts, the same code path the live deploy uses.
 // Pin the block for deterministic, cached runs: FORK_BLOCK=19506000 npm test
 import chai, { expect } from "chai";
@@ -11,7 +12,8 @@ import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
 import { deploySuite, ELYSIUM, montraHookAbi, montraTokenAbi } from "../../scripts/lib/suite";
 chai.use(chaiAsPromised);
 
-const INFINITE: Address = "0x4fa73223c2ecef115c6d3624bf050e4cf600da2a";
+const TOKEN: Address = "0x11aeD7F6B23bB9Ccb2BbF9E39E67ddF7F4210999"; // PERPME
+const FEE = 10000;
 const DEAD: Address = "0x000000000000000000000000000000000000dEaD";
 const erc20 = parseAbi(["function balanceOf(address) view returns (uint256)", "function approve(address,uint256) returns (bool)"]);
 
@@ -56,8 +58,8 @@ describe("PRVC on an Elysium mainnet fork (real Montra + Uniswap)", () => {
     const { pc, me, staker, s, router, vault, burner, swapper, key } = await loadFixture(fixture);
     const fresh = privateKeyToAccount(generatePrivateKey());
     const b0 = await pc.getBalance({ address: s.burner });
-    await router.write.buy([INFINITE, 100, 1n, fresh.address, parseEther("0.01")], { value: parseEther("1.01"), account: me.account });
-    expect(await pc.readContract({ address: INFINITE, abi: erc20, functionName: "balanceOf", args: [fresh.address] }) > 0n).to.equal(true);
+    await router.write.buy([TOKEN, FEE, 1n, fresh.address, parseEther("0.01")], { value: parseEther("1.01"), account: me.account });
+    expect(await pc.readContract({ address: TOKEN, abi: erc20, functionName: "balanceOf", args: [fresh.address] }) > 0n).to.equal(true);
     expect(await pc.getBalance({ address: fresh.address })).to.equal(parseEther("0.01")); // gas top-up untouched
     expect(await router.read.totalFees()).to.equal(parseEther("0.015"));
     expect(await vault.read.totalReceived()).to.equal(parseEther("0.0075"));
@@ -68,7 +70,7 @@ describe("PRVC on an Elysium mainnet fork (real Montra + Uniswap)", () => {
     const bag = await prvcOf(pc, s.prvc, staker.account.address);
     await staker.writeContract({ address: s.prvc, abi: erc20, functionName: "approve", args: [s.vault, bag] });
     await vault.write.stake([bag], { account: staker.account });
-    await router.write.buy([INFINITE, 100, 1n, fresh.address, 0n], { value: parseEther("2"), account: me.account });
+    await router.write.buy([TOKEN, FEE, 1n, fresh.address, 0n], { value: parseEther("2"), account: me.account });
     expect(await vault.read.earned([staker.account.address]) < parseEther("0.001")).to.equal(true); // not instant
     await time.increase(7 * 86_400);
     const earned = await vault.read.earned([staker.account.address]);
@@ -81,10 +83,10 @@ describe("PRVC on an Elysium mainnet fork (real Montra + Uniswap)", () => {
     await hre.network.provider.send("hardhat_setBalance", [fresh.address, "0x" + parseEther("1").toString(16)]);
     await hre.network.provider.send("hardhat_impersonateAccount", [fresh.address]);
     const freshClient = await hre.viem.getWalletClient(fresh.address);
-    const inf = await pc.readContract({ address: INFINITE, abi: erc20, functionName: "balanceOf", args: [fresh.address] });
-    await freshClient.writeContract({ address: INFINITE, abi: erc20, functionName: "approve", args: [router.address, inf] });
+    const bagT = await pc.readContract({ address: TOKEN, abi: erc20, functionName: "balanceOf", args: [fresh.address] });
+    await freshClient.writeContract({ address: TOKEN, abi: erc20, functionName: "approve", args: [router.address, bagT] });
     const feesBefore = await router.read.totalFees();
-    await router.write.sell([INFINITE, 100, inf, 1n, me.account.address], { account: fresh.address });
+    await router.write.sell([TOKEN, FEE, bagT, 1n, me.account.address], { account: fresh.address });
     expect(await router.read.totalFees() > feesBefore).to.equal(true);
     expect(await router.read.totalToHolders() + (await router.read.totalToBurn())).to.equal(await router.read.totalFees());
     expect(await pc.getBalance({ address: router.address })).to.equal(0n);
@@ -132,9 +134,9 @@ describe("PRVC on an Elysium mainnet fork (real Montra + Uniswap)", () => {
 
   it("rejects bad inputs, slippage and callbacks from anything but a factory pool", async () => {
     const { router, burner, me } = await loadFixture(fixture);
-    await expect(router.write.buy([INFINITE, 100, 1n, zeroAddress, 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("BadAmount");
-    await expect(router.write.buy([INFINITE, 100, 2n ** 200n, getAddress(DEAD), 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("Slippage");
-    await expect(router.write.buy([INFINITE, 3000, 1n, getAddress(DEAD), 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("NoPool");
+    await expect(router.write.buy([TOKEN, FEE, 1n, zeroAddress, 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("BadAmount");
+    await expect(router.write.buy([TOKEN, FEE, 2n ** 200n, getAddress(DEAD), 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("Slippage");
+    await expect(router.write.buy([TOKEN, 3000, 1n, getAddress(DEAD), 0n], { value: parseEther("1"), account: me.account })).to.be.rejectedWith("NoPool");
     await expect(router.write.uniswapV3SwapCallback([1n, 0n, ("0x" + "00".repeat(128)) as `0x${string}`], { account: me.account })).to.be.rejectedWith("BadCallback");
     await expect(burner.write.unlockCallback(["0x"], { account: me.account })).to.be.rejectedWith("NotManager");
   });

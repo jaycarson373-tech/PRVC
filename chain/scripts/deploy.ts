@@ -11,7 +11,7 @@ import hre from "hardhat";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { isAddress, parseEther, type Address } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { deploySuite, guardChain, ELYSIUM } from "./lib/suite";
+import { deploySuite, guardChain, chainOpt, ELYSIUM } from "./lib/suite";
 
 const env = (k: string) => (process.env[k] || "").trim() || undefined;
 const addr = (k: string) => { const v = env(k); if (v && !isAddress(v)) throw new Error(`${k} is not an address`); return v as Address | undefined; };
@@ -22,7 +22,7 @@ async function main() {
   let deployer;
   if (live) {
     if (env("CONFIRM_DEPLOY") !== `PRVC-${ELYSIUM.chainId}`) throw new Error(`Live deploy to ${hre.network.name}: set CONFIRM_DEPLOY=PRVC-${ELYSIUM.chainId} to proceed.`);
-    [deployer] = await hre.viem.getWalletClients();
+    [deployer] = await hre.viem.getWalletClients(chainOpt(hre));
     if (!deployer) throw new Error("No deployer: set ELYSIUM_DEPLOYER_KEY in your shell (never in the repo).");
   } else {
     // Fork rehearsal: a fresh funded, impersonated account (well-known test keys have code on Elysium).

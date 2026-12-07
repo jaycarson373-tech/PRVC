@@ -10,6 +10,8 @@ const config: HardhatUserConfig = {
       chains: { 99901: { hardforkHistory: { cancun: 0 } } },
       ...(fork ? { forking: { url: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz", ...(process.env.FORK_BLOCK ? { blockNumber: Number(process.env.FORK_BLOCK) } : {}) } } : {}),
     },
+    // A local `hardhat node` fork: first calls can take minutes while state is fetched from Elysium.
+    localhost: { url: "http://127.0.0.1:8545", timeout: 600_000 },
     elysium: {
       url: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz",
       chainId: 99901,

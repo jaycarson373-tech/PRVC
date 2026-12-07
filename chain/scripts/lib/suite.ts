@@ -1,7 +1,7 @@
 // Shared PRVC launch + deploy logic, used by scripts/deploy.ts and by the fork tests (so the exact deploy
 // path is exercised against real Elysium state before it is ever run live).
 import type { HardhatRuntimeEnvironment } from "hardhat/types";
-import { parseAbi, parseEther, toHex, type Address, type Hex, type WalletClient } from "viem";
+import { defineChain, parseAbi, parseEther, toHex, type Address, type Hex, type WalletClient } from "viem";
 
 export const ELYSIUM = {
   chainId: 99901,
@@ -10,6 +10,13 @@ export const ELYSIUM = {
   v3Factory: "0x1707327F626496A7b5b3872e7E4d2879Df7d7a9f" as Address,
   whype: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81" as Address,
 };
+
+/** viem has no built-in Elysium chain; hardhat-viem needs one for any network other than the in-process fork. */
+export const elysiumChain = defineChain({
+  id: 99901, name: "Elysium", nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
+  rpcUrls: { default: { http: [process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz"] } },
+});
+export const chainOpt = (hre: HardhatRuntimeEnvironment) => (hre.network.name === "hardhat" ? undefined : { chain: elysiumChain });
 
 export const montraFactoryAbi = parseAbi([
   "struct Socials { string telegram; string twitter; string discord; string website; string extra; }",
@@ -43,7 +50,7 @@ export type Suite = { prvc: Address; poolId: Hex; vault: Address; burner: Addres
 
 /** Refuses to run anywhere but Elysium (99901), and checks Montra and Uniswap are really there. */
 export async function guardChain(hre: HardhatRuntimeEnvironment) {
-  const pc = await hre.viem.getPublicClient();
+  const pc = await hre.viem.getPublicClient(chainOpt(hre));
   // On a local fork, mine one block first: Elysium's own headers carry no blob-gas fields, which the
   // in-process EVM needs for calls against the forked (remote) block itself.
   if (hre.network.name === "hardhat") await hre.network.provider.send("evm_mine", []);
@@ -60,7 +67,7 @@ export async function deploySuite(hre: HardhatRuntimeEnvironment, o: SuiteOption
   const log = o.log ?? (() => {});
   const pc = await guardChain(hre);
   const me = o.deployer.account!.address;
-  const wallet = { client: { wallet: o.deployer } };
+  const wallet = { client: { wallet: o.deployer, public: pc } };
 
   // 1. The token: launch PRVC on Montra (HYPE-paired Uniswap v4 pool), or adopt an existing Montra token.
   let prvc = o.prvc, poolId: Hex;
