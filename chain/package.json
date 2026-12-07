@@ -1,14 +1,17 @@
 {
   "name": "prvc-chain",
   "version": "1.0.0",
-  "description": "Talaria: the express lane auction for Elysium",
+  "description": "PRVC contracts: fee router, streaming staking vault and guarded buyback-and-burn on Elysium",
   "scripts": {
     "compile": "hardhat compile && node scripts/export-abi.cjs",
-    "test": "hardhat test && npm --prefix web test",
-    "index:pools": "node scripts/index-pools.mjs",
-    "build": "npm --prefix web run build"
+    "test": "npm run test:unit && npm run test:fork",
+    "test:unit": "FORK=0 hardhat test test/unit/*.ts",
+    "test:fork": "FORK_BLOCK=${FORK_BLOCK:-19506000} hardhat test test/fork/*.ts",
+    "deploy:rehearse": "FORK_BLOCK=${FORK_BLOCK:-19506000} hardhat run scripts/deploy.ts",
+    "deploy:elysium": "hardhat run scripts/deploy.ts --network elysium",
+    "burn": "hardhat run scripts/burn.ts --network elysium"
   },
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
     "@nomicfoundation/hardhat-viem": "^2.0.6",

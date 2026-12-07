@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-interface IERC20 {
-    function balanceOf(address) external view returns (uint256);
-    function transfer(address, uint256) external returns (bool);
-    function transferFrom(address, address, uint256) external returns (bool);
-}
+import {IERC20, PRVCVault} from "./PRVCVault.sol";
 
 interface IWETH is IERC20 {
     function deposit() external payable;
@@ -22,123 +18,36 @@ interface IUniswapV3Pool {
         returns (int256 amount0, int256 amount1);
 }
 
-/// @title PRVC staking vault: stakers earn every holder-share of PRVC fees, in HYPE, pro rata.
-contract PRVCVault {
-    IERC20 public immutable prvc;
-    address public immutable router;
-
-    uint256 public totalStaked;
-    uint256 public rewardPerToken;      // accumulated HYPE per staked PRVC, scaled by 1e18
-    uint256 public queued;              // HYPE that arrived while nothing was staked
-    uint256 public totalPaid;
-    mapping(address => uint256) public staked;
-    mapping(address => uint256) private paidPerToken;
-    mapping(address => uint256) private owed;
-    uint256 private locked = 1;
-
-    event Staked(address indexed who, uint256 amount);
-    event Unstaked(address indexed who, uint256 amount);
-    event Rewarded(uint256 amount);
-    event Claimed(address indexed who, uint256 amount);
-
-    error Reentrancy();
-    error NothingStaked();
-    error TransferFailed();
-
-    modifier nonReentrant() {
-        if (locked != 1) revert Reentrancy();
-        locked = 2;
-        _;
-        locked = 1;
-    }
-
-    constructor(IERC20 prvc_, address router_) {
-        prvc = prvc_;
-        router = router_;
-    }
-
-    function earned(address who) public view returns (uint256) {
-        return owed[who] + (staked[who] * (rewardPerToken - paidPerToken[who])) / 1e18;
-    }
-
-    function _settle(address who) private {
-        owed[who] = earned(who);
-        paidPerToken[who] = rewardPerToken;
-    }
-
-    /// @notice Fee income. Anyone can add HYPE; the router sends the holders' 50% of every fee.
-    function notifyReward() public payable {
-        if (msg.value == 0) return;
-        if (totalStaked == 0) { queued += msg.value; return; }
-        uint256 amount = msg.value + queued;
-        queued = 0;
-        rewardPerToken += (amount * 1e18) / totalStaked;
-        emit Rewarded(amount);
-    }
-
-    receive() external payable { notifyReward(); }
-
-    function stake(uint256 amount) external nonReentrant {
-        _settle(msg.sender);
-        if (!prvc.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
-        staked[msg.sender] += amount;
-        totalStaked += amount;
-        emit Staked(msg.sender, amount);
-        if (queued > 0) { uint256 q = queued; queued = 0; rewardPerToken += (q * 1e18) / totalStaked; emit Rewarded(q); }
-    }
-
-    function unstake(uint256 amount) external nonReentrant {
-        _settle(msg.sender);
-        if (amount > staked[msg.sender]) revert NothingStaked();
-        staked[msg.sender] -= amount;
-        totalStaked -= amount;
-        if (!prvc.transfer(msg.sender, amount)) revert TransferFailed();
-        emit Unstaked(msg.sender, amount);
-    }
-
-    function claim() external nonReentrant returns (uint256 amount) {
-        _settle(msg.sender);
-        amount = owed[msg.sender];
-        if (amount == 0) return 0;
-        owed[msg.sender] = 0;
-        totalPaid += amount;
-        emit Claimed(msg.sender, amount);
-        (bool ok,) = msg.sender.call{value: amount}("");
-        if (!ok) revert TransferFailed();
-    }
-}
-
 /// @title PRVC router: HYPE swaps on Elysium's Uniswap v3 with a 1.5% HYPE fee, 100% returned.
-/// @notice Buys send tokens (and an optional gas top-up) to any recipient, typically a fresh wallet
-///         made in the user's browser. Of every fee, 50% goes to PRVC stakers (PRVCVault) and 50% is
-///         held for `buyback()`, which anyone can call to buy PRVC and burn it. No owner, no upgrades.
+/// @notice Buys send tokens (and an optional gas top-up) to any recipient, for example a fresh wallet
+///         made in the user's browser. Of every fee, 50% is streamed to PRVC stakers (PRVCVault) and 50%
+///         goes to PRVCBurner, which buys PRVC in its Montra pool and burns it. The router holds no funds
+///         between transactions and has no owner, no admin and no upgrade path.
 contract PRVCRouter {
     uint256 public constant FEE_BPS = 150;          // 1.5%
     uint256 public constant HOLDERS_BPS = 5000;     // of the fee
-    address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
     uint160 private constant MIN_SQRT = 4295128740;
     uint160 private constant MAX_SQRT = 1461446703485210103287273052203988822378723970341;
 
     IUniswapV3Factory public immutable factory;
     IWETH public immutable whype;
-    IERC20 public immutable prvc;
-    uint24 public immutable prvcPoolFee;
     PRVCVault public immutable vault;
+    address public immutable burner;
 
-    uint256 public burnPending;      // HYPE waiting to buy back PRVC
-    uint256 public totalFees;
-    uint256 public totalBurned;      // PRVC sent to the dead address
+    uint256 public totalFees;        // all HYPE ever charged
+    uint256 public totalToHolders;   // of which sent to the staking vault
+    uint256 public totalToBurn;      // of which sent to the burner
     uint256 private locked = 1;
 
     event Bought(address indexed trader, address indexed token, address indexed recipient, uint256 hypeIn, uint256 fee, uint256 tokensOut);
     event Sold(address indexed trader, address indexed token, address indexed recipient, uint256 tokensIn, uint256 fee, uint256 hypeOut);
-    event Buyback(uint256 hypeIn, uint256 prvcBurned);
 
     error Reentrancy();
     error NoPool();
     error Slippage();
     error BadCallback();
     error BadAmount();
+    error BadConfig();
     error TransferFailed();
 
     modifier nonReentrant() {
@@ -148,12 +57,14 @@ contract PRVCRouter {
         locked = 1;
     }
 
-    constructor(IUniswapV3Factory factory_, IWETH whype_, IERC20 prvc_, uint24 prvcPoolFee_) {
+    constructor(IUniswapV3Factory factory_, IWETH whype_, PRVCVault vault_, address burner_) {
+        if (address(factory_) == address(0) || address(whype_) == address(0) || address(vault_) == address(0) || burner_ == address(0)) {
+            revert BadConfig();
+        }
         factory = factory_;
         whype = whype_;
-        prvc = prvc_;
-        prvcPoolFee = prvcPoolFee_;
-        vault = new PRVCVault(prvc_, address(this));
+        vault = vault_;
+        burner = burner_;
     }
 
     receive() external payable {
@@ -163,9 +74,11 @@ contract PRVCRouter {
     function _takeFee(uint256 hype) private returns (uint256 fee) {
         fee = (hype * FEE_BPS) / 10_000;
         uint256 holders = (fee * HOLDERS_BPS) / 10_000;
-        burnPending += fee - holders;
         totalFees += fee;
+        totalToHolders += holders;
+        totalToBurn += fee - holders;
         vault.notifyReward{value: holders}();
+        _sendHype(burner, fee - holders);
     }
 
     /// @notice Buy `token` with HYPE. 1.5% of msg.value (excluding `gasTip`) is the PRVC fee.
@@ -201,18 +114,6 @@ contract PRVCRouter {
         if (hypeOut < minHypeOut) revert Slippage();
         _sendHype(recipient, hypeOut);
         emit Sold(msg.sender, token, recipient, amountIn, fee, hypeOut);
-    }
-
-    /// @notice Spend the buyback half of collected fees on PRVC and burn it. Anyone can call.
-    function buyback(uint256 minPrvcOut) external nonReentrant returns (uint256 burned) {
-        uint256 amount = burnPending;
-        if (amount == 0) return 0;
-        burnPending = 0;
-        whype.deposit{value: amount}();
-        burned = _swap(address(whype), address(prvc), prvcPoolFee, amount, DEAD, address(this));
-        if (burned < minPrvcOut) revert Slippage();
-        totalBurned += burned;
-        emit Buyback(amount, burned);
     }
 
     function _swap(address tokenIn, address tokenOut, uint24 poolFee, uint256 amountIn, address recipient, address payer)

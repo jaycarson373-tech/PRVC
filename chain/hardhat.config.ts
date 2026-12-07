@@ -8,7 +8,7 @@ const config: HardhatUserConfig = {
     hardhat: {
       chainId: 99901,
       chains: { 99901: { hardforkHistory: { cancun: 0 } } },
-      ...(fork ? { forking: { url: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz" } } : {}),
+      ...(fork ? { forking: { url: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz", ...(process.env.FORK_BLOCK ? { blockNumber: Number(process.env.FORK_BLOCK) } : {}) } } : {}),
     },
     elysium: {
       url: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz",
@@ -16,6 +16,6 @@ const config: HardhatUserConfig = {
       accounts: process.env.ELYSIUM_DEPLOYER_KEY ? [process.env.ELYSIUM_DEPLOYER_KEY] : [],
     },
   },
-  mocha: { timeout: 300000 },
+  mocha: { timeout: Number(process.env.MOCHA_TIMEOUT || 1_800_000) },
 };
 export default config;
