@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PRVC banner</title>
+<!-- 1500x500 X header by default; ?og renders the 1200x630 link card; ?avatar renders the 400x400 avatar.
+     Built from the site's own photograph (public/img) and type (public/fonts), the same composition as the hero.
+     Photo: "Lichteinfall des Fensters", Marienkapelle Visbeck, Dietmar Rabich / Wikimedia Commons, CC BY-SA 4.0. -->
+<style>
+@font-face{font-family:Bellefair;src:url(../public/fonts/bellefair.woff2) format('woff2')}
+@font-face{font-family:JBM;src:url(../public/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#070504}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene svg{mix-blend-mode:multiply}
+.scene svg text{font-family:Bellefair,serif;fill:#1c140d;letter-spacing:.02em}
+.grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.line{position:absolute;left:56px;bottom:30px;font:500 13px/1 JBM,monospace;letter-spacing:.14em;text-transform:uppercase;color:#c8ad86}
+body.og .line{left:0;right:0;text-align:center}
+body.avatar .line{display:none}
+</style><script src="kitphoto.js"></script></head><body>
+<div class="scene" id="scene"></div><div class="grain"></div>
+<p class="line">Swaps on Elysium into a fresh wallet · fees back to PRVC</p>
+<script>
+const q = location.search, mode = q.includes('og') ? 'og' : q.includes('avatar') ? 'avatar' : 'banner';
+document.body.classList.add(mode);
+const W = { t: 'PRVC', x: 2240, y: 1650, size: 1080, transform: 'rotate(-7 2240 1650) skewX(-14)' };
+kitPhoto(document.getElementById('scene'), {
+  img: (n) => `../public/img/prvc-${n}-3200.webp`, w: 3840, h: 2560, layers: ['base'],
+  view: { banner: [0, 760, 3840, 1280], og: [0, 600, 3840, 2016], avatar: [1500, 900, 1300, 1300] }[mode],
+  word: mode === 'avatar' ? { t: 'P', x: 2120, y: 1900, size: 1250, transform: 'rotate(-7 2120 1900) skewX(-14)' } : W,
+});
+</script></body></html>

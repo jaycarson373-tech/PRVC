@@ -6,16 +6,13 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "head": "tsx scripts/build-head.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "three": "^0.169.0",
     "viem": "^2.21.55"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
-    "@types/three": "^0.169.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vite": "^5.4.10"

@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<title>PRVC trailer</title>
+<!-- ~19 s, 1280x720, recorded by brand/render.cjs. Opens and closes on the window-light photograph; numbers are contract constants. -->
+<style>
+@font-face{font-family:Bellefair;src:url(../public/fonts/bellefair.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';src:url(../public/fonts/inter-tight.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../public/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0a0806;color:#f1e9dd;font-family:'Inter Tight',sans-serif;-webkit-font-smoothing:antialiased}
+.photo{position:absolute;inset:0;overflow:hidden;background:#070504}
+.cam{position:absolute;inset:0;transform-origin:60% 60%;animation:push 21s linear both}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+.photo svg{mix-blend-mode:multiply}
+.photo svg text{font-family:Bellefair,serif;fill:#1c140d;opacity:0;transition:opacity 1.8s ease}
+.photo.word svg text{opacity:1}
+.veil{position:absolute;inset:0;background:rgba(10,8,6,0);transition:background .8s ease}
+.photo.dim .veil{background:rgba(10,8,6,.84)}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .5s ease}
+.scene.on{opacity:1}
+h1{font:400 70px/1.06 Bellefair,serif;margin:0}
+h1 em{font-style:normal;color:#e4c08a}
+.k{font:500 14px JBM,monospace;letter-spacing:.16em;text-transform:uppercase;color:#c8ad86;margin-bottom:24px}
+.nums{display:grid;grid-template-columns:repeat(4,220px);border-top:1px solid #3a3027;margin-top:40px}
+.nums div{padding:20px 16px 0;text-align:left;border-left:1px solid #2a221b}.nums div:first-child{border-left:0}
+.nums b{display:block;font:400 76px/1 Bellefair,serif;color:#fbefdc}.nums span{display:block;margin-top:10px;font-size:16px;color:#a3978a}
+.rise{opacity:0;transform:translateY(16px);transition:all .7s cubic-bezier(.2,.8,.2,1)}.on .rise{opacity:1;transform:none}
+.d1{transition-delay:.2s}.d2{transition-delay:.45s}
+#s1{justify-content:flex-start;padding-top:70px}#s5{justify-content:flex-end;padding-bottom:36px}
+#s1 h1{text-shadow:0 2px 30px rgba(0,0,0,.7)}
+</style><script src="kitphoto.js"></script></head>
+<body>
+<div class="photo" id="photo"><div class="cam" id="cam"></div><div class="veil"></div></div>
+<section class="scene" id="s1"><div class="k rise">PRVC · on Elysium</div><h1 class="rise d1">Keep your bag off<br />your main wallet.</h1></section>
+<section class="scene" id="s2"><div class="k rise">The router</div><h1 class="rise d1">Buy into a <em>fresh wallet</em><br />you control.</h1></section>
+<section class="scene" id="s3"><div class="k rise">Every swap</div><h1 class="rise d1">The whole fee goes back.</h1>
+  <div class="nums rise d2"><div><b>1.5%</b><span>fee, in HYPE</span></div><div><b>50%</b><span>streamed to stakers</span></div><div><b>50%</b><span>buys and burns PRVC</span></div><div><b>0%</b><span>to the team</span></div></div></section>
+<section class="scene" id="s4"><div class="k rise">Honest about it</div><h1 class="rise d1">Not a mixer.<br />A cleaner main wallet.</h1></section>
+<section class="scene" id="s5"><div class="k rise d2">Swaps on Elysium · fees back to PRVC · unaudited</div></section>
+<script>
+kitPhoto(document.getElementById('cam'), { img: (n) => `../public/img/prvc-${n}-3200.webp`, w: 3840, h: 2560, layers: ['base'],
+  view: [0, 520, 3840, 2160], word: { t: 'PRVC', x: 2240, y: 1650, size: 1080, transform: 'rotate(-7 2240 1650) skewX(-14)' } });
+const timeline = [['s1', 0, 3600], ['s2', 3600, 7400], ['s3', 7400, 12200], ['s4', 12200, 15400], ['s5', 15400, 19400]];
+window.TOTAL = 19600;
+const photo = document.getElementById('photo');
+function run() {
+  const t0 = performance.now();
+  window.START = performance.timeOrigin + t0;
+  (function frame() {
+    const t = performance.now() - t0;
+    for (const [id, a, b] of timeline) document.getElementById(id).classList.toggle('on', t >= a && t < b);
+    photo.classList.toggle('dim', t >= 3600 && t < 15400);
+    photo.classList.toggle('word', t >= 15400);
+    if (t < window.TOTAL) requestAnimationFrame(frame); else window.DONE = true;
+  })();
+}
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => setTimeout(run, 300));
+</script>
+</body></html>

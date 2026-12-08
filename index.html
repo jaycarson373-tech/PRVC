@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070e10" />
+    <meta name="theme-color" content="#0a0806" />
+    <link rel="preload" href="/fonts/bellefair.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
     <title>PRVC · swaps on Elysium, fees back to PRVC</title>
     <meta name="description" content="PRVC routes HYPE swaps on Elysium into a fresh wallet you control. Its 1.5% fee goes back in full: half streamed to PRVC stakers, half used to buy and burn PRVC." />
     <meta property="og:title" content="PRVC · swaps on Elysium, fees back to PRVC" />
@@ -31,12 +33,20 @@
     </header>
 
     <main id="top">
-      <section class="hero">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow"><span class="dot"></span> Elysium · chain 99901</p>
-          <h1>Keep your bag off your main wallet.<br /><span class="glow">Fees go back to PRVC.</span></h1>
+          <h1 id="hero-title">Keep your bag off your main wallet.</h1>
           <p class="lede">PRVC is a swap router for Elysium that delivers your tokens to a fresh wallet you control, and returns its whole 1.5% fee: half streamed to PRVC stakers, half used to buy PRVC and burn it.</p>
-          <div class="cta-row"><a class="btn btn-primary" href="#trade">Open the app <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#fees">Where the fee goes</a></div>
+          <p class="hero-quiet">Not a mixer. A cleaner main wallet, and none of the fee for the team.</p>
+          <div class="cta-row"><a class="pill" href="#trade">Open the app</a><a class="pill" href="#fees">Where the fee goes</a></div>
+        </div>
+        <figure class="hero-plate">
+          <div class="scene" id="plate"></div>
+          <figcaption class="sr">The letters PRVC lie on a dark chapel floor and only show where the light from a window falls across it.</figcaption>
+        </figure>
+        <p class="credit">Photograph: <a href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Marienkapelle_Visbeck,_Lichteinfall_des_Fensters_--_2022_--_4149.jpg" target="_blank" rel="noopener noreferrer">Dülmen, Marienkapelle Visbeck, Lichteinfall des Fensters</a>, Dietmar Rabich / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Graded for PRVC, shared alike.</p>
+        <div class="hero-numbers">
           <dl class="stats" aria-live="polite">
             <div><dt>Fees collected</dt><dd id="hero-fees">—</dd></div>
             <div><dt>PRVC burned</dt><dd id="hero-burned">—</dd></div>
@@ -45,7 +55,6 @@
           </dl>
           <p class="live" id="live-state"><span class="pip"></span><span id="live-text">Reading Elysium…</span> · block <span id="block">—</span></p>
         </div>
-        <div class="hero-3d" id="head" aria-hidden="true"></div>
       </section>
 
       <section class="section" id="trade">
@@ -184,8 +193,10 @@
 
     <section class="final"><h2>Trade from a clean wallet. Fees back to PRVC.</h2><div class="cta-row"><a class="btn btn-primary" href="#trade">Open the app</a><span id="ca" class="ca" hidden></span><a id="x" class="btn btn-ghost" hidden target="_blank" rel="noopener noreferrer">Follow on X</a></div></section>
     <footer class="foot">
+      <p class="foot-line">PRVC routes your swaps into a fresh wallet you control, and gives every fee back to the people who hold PRVC.</p>
       <span>© PRVC · Independent; not affiliated with Hyperliquid, Kinetiq or Montra. Unaudited software. Not financial advice.</span>
       <span class="mono">Elysium · 99901</span>
+      <span class="foot-fine">Photograph: Dietmar Rabich / Wikimedia Commons, CC BY-SA 4.0. Type: Bellefair, Inter Tight and JetBrains Mono, under the SIL Open Font License.</span>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

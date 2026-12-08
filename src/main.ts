@@ -1,13 +1,10 @@
 import './style.css';
 
-// The 3D head (three.js) loads in its own chunk so the app and stats are interactive first.
-const host = document.getElementById('head');
-if (host) {
-  import('./head').then(({ mountHead }) => mountHead(host)).catch(() => {
-    // No WebGL: the hero still reads fine without the 3D head.
-    host.classList.add('no-webgl');
-  });
-}
+import { mountScene } from './scene';
+
+// The hero photograph with the word laid into it (see scene.ts).
+const host = document.getElementById('plate');
+if (host) mountScene(host);
 import './desk';
 import './app';
 
